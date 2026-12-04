@@ -362,8 +362,18 @@ export default function EditorPane() {
       }));
       editor.chain().focus().insertContent(nodes).run();
     };
+    const handleGeneratedImage = (event: Event) => {
+      const custom = event as CustomEvent<{ src: string; alt?: string }>;
+      const src = custom.detail?.src;
+      if (!src) return;
+      editor.chain().focus().setImage({ src, alt: custom.detail.alt || 'Book illustration' }).run();
+    };
     window.addEventListener('perchreedsy:insert-text', handleGeneratedText);
-    return () => window.removeEventListener('perchreedsy:insert-text', handleGeneratedText);
+    window.addEventListener('perchreedsy:insert-image', handleGeneratedImage);
+    return () => {
+      window.removeEventListener('perchreedsy:insert-text', handleGeneratedText);
+      window.removeEventListener('perchreedsy:insert-image', handleGeneratedImage);
+    };
   }, [editor]);
 
   const handleInsertImage = useCallback((url: string, alt: string) => {
