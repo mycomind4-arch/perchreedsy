@@ -42,7 +42,9 @@ try {
   if (imageValidation.status !== 400) throw new Error('Empty illustration scene should return HTTP 400, got ' + imageValidation.status);
   console.log('PASS illustration endpoint validation');
 
-  browser = await chromium.launch({ headless: true });
+  const browserOptions = { headless: true };
+  if (process.env.CHROME_PATH) browserOptions.executablePath = process.env.CHROME_PATH;
+  browser = await chromium.launch(browserOptions);
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
