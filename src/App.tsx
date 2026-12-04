@@ -152,7 +152,7 @@ export default function App() {
       <div className="flex flex-1 min-h-0 overflow-hidden">
         <Sidebar />
         <EditorPane />
-        {aiOpen && <WritingAssistant />}
+        {aiOpen && <WritingAssistant onClose={() => setAiOpen(false)} />}
         {showNotesPanel && <NotesPanel />}
         {showGoalPanel && <GoalPanel />}
       </div>
