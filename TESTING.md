@@ -9,3 +9,5 @@ The smoke test does not consume Perchance generation requests by default. Set `P
 The GitHub Actions workflow runs these checks on pushes and pull requests to `main`.
 
 Live integration checks also exercise real Perchance text generation and a real generated illustration using the local worker.
+
+The live workflow uses the browser-verified Python client for both Perchance text and image generation.
