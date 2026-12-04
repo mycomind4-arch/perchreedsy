@@ -1,0 +1,77 @@
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { chromium } from 'playwright';
+
+const base = 'http://127.0.0.1:5173';
+const api = 'http://127.0.0.1:3001';
+const child = spawn('npm', ['run', 'dev'], { stdio: 'inherit', env: process.env });
+let browser;
+
+async function waitFor(url, label) {
+  let lastError;
+  for (let i = 0; i < 60; i++) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return response;
+      lastError = new Error(label + ' returned HTTP ' + response.status);
+    } catch (error) { lastError = error; }
+    await delay(1000);
+  }
+  throw new Error(label + ' did not become ready: ' + lastError);
+}
+
+try {
+  await waitFor(api + '/api/health', 'API health');
+  await waitFor(base, 'Vite app');
+
+  const health = await (await fetch(api + '/api/health')).json();
+  if (!health.ok || health.service !== 'perchreedsy-local') {
+    throw new Error('Unexpected API health response: ' + JSON.stringify(health));
+  }
+  console.log('PASS API health endpoint');
+
+  const textValidation = await fetch(api + '/api/perchance/text', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: '' }),
+  });
+  if (textValidation.status !== 400) throw new Error('Empty text prompt should return HTTP 400, got ' + textValidation.status);
+  console.log('PASS text endpoint validation');
+
+  const imageValidation = await fetch(api + '/api/perchance/illustrate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scene: '' }),
+  });
+  if (imageValidation.status !== 400) throw new Error('Empty illustration scene should return HTTP 400, got ' + imageValidation.status);
+  console.log('PASS illustration endpoint validation');
+
+  browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /Perchance AI/i }).click();
+  await page.getByRole('heading', { name: /Perchance writing studio/i }).waitFor();
+  await page.getByPlaceholder(/Describe the scene/i).waitFor();
+  if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join('; '));
+  console.log('PASS browser app loads and Perchance writing panel opens');
+
+  if (process.env.PERCHANCE_LIVE_TEST === 'true') {
+    const response = await fetch(api + '/api/perchance/text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Write exactly one short sentence describing a red fox crossing a snowy forest path. Return only the sentence.' }),
+      signal: AbortSignal.timeout(150000),
+    });
+    const data = await response.json();
+    if (!response.ok || typeof data.text !== 'string' || data.text.trim().length < 5) {
+      throw new Error('Live Perchance text test failed: ' + JSON.stringify(data));
+    }
+    console.log('PASS live Perchance text generation: ' + data.text.trim().slice(0, 180));
+  } else {
+    console.log('SKIP live Perchance generation (PERCHANCE_LIVE_TEST is not enabled)');
+  }
+} catch (error) {
+  console.error('SMOKE TEST FAILED:', error);
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close().catch(() => {});
+  child.kill('SIGTERM');
+}
