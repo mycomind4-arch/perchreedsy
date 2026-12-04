@@ -98,6 +98,82 @@ app.post('/api/perchance/text', async (req, res) => {
   }
 });
 
+
+let illustrationInProgress = false;
+
+app.post('/api/perchance/illustrate', async (req, res) => {
+  const scene = typeof req.body?.scene === 'string' ? req.body.scene.trim() : '';
+  const bookTitle = typeof req.body?.bookTitle === 'string' ? req.body.bookTitle.slice(0, 200) : '';
+  const style = typeof req.body?.style === 'string' ? req.body.style.slice(0, 80) : 'digital_painting';
+  if (!scene) return res.status(400).json({ error: 'Scene text is required.' });
+  if (scene.length > 10000) return res.status(413).json({ error: 'Scene text is too long.' });
+  if (illustrationInProgress) return res.status(409).json({ error: 'An illustration is already being generated.' });
+
+  illustrationInProgress = true;
+  try {
+    const promptRequest = [
+      'Create ONE production-ready image-generation prompt to illustrate the most visually memorable moment in the supplied fiction scene.',
+      'Return only the image prompt, with no labels, quotes, markdown, or explanation.',
+      'Describe visible subjects, character appearance, clothing, setting, lighting, composition, camera distance, mood, and important props.',
+      'Do not invent text, lettering, captions, watermarks, or details that contradict the scene.',
+      'Aim for a polished book interior illustration with a coherent cinematic composition.',
+      bookTitle ? 'Book: ' + bookTitle : '',
+      'Illustration style: ' + style,
+      'Scene: ' + scene,
+    ].filter(Boolean).join('\\n\\n');
+
+    const promptResponse = await fetch('http://127.0.0.1:' + port + '/api/perchance/text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: promptRequest }),
+    });
+    const promptData = await promptResponse.json() as { text?: string; error?: string };
+    if (!promptResponse.ok || !promptData.text?.trim()) {
+      throw new Error(promptData.error || 'Perchance could not prepare an illustration prompt.');
+    }
+    const imagePrompt = promptData.text.trim().replace(/^["'`]+|["'`]+$/g, '').slice(0, 7000);
+
+    const imageEndpoint = process.env.PERCHANCE_IMAGE_API_URL || 'http://127.0.0.1:8000/v1/images/generations';
+    const imageHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (process.env.PERCHANCE_IMAGE_API_KEY) imageHeaders.Authorization = 'Bearer ' + process.env.PERCHANCE_IMAGE_API_KEY;
+    const imageResponse = await fetch(imageEndpoint, {
+      method: 'POST',
+      headers: imageHeaders,
+      body: JSON.stringify({
+        model: process.env.PERCHANCE_IMAGE_MODEL || 'perchance-image',
+        prompt: imagePrompt,
+        size: '1024x1024',
+        response_format: 'b64_json',
+        extra_body: { style, ratio: '1:1' },
+      }),
+      signal: AbortSignal.timeout(180000),
+    });
+    const imageData = await imageResponse.json().catch(() => ({})) as {
+      data?: Array<{ url?: string; b64_json?: string; revised_prompt?: string }>;
+      error?: string | { message?: string };
+    };
+    if (!imageResponse.ok) {
+      const detail = typeof imageData.error === 'string' ? imageData.error : imageData.error?.message;
+      throw new Error(detail || 'Image service returned HTTP ' + imageResponse.status + '.');
+    }
+    const image = imageData.data?.[0];
+    if (!image?.url && !image?.b64_json) {
+      throw new Error('Image service responded but did not return an image URL or base64 image. Check its API response format.');
+    }
+    res.json({
+      prompt: imagePrompt,
+      imageUrl: image.url || null,
+      imageDataUrl: image.b64_json ? 'data:image/png;base64,' + image.b64_json : null,
+      provider: 'Perchance',
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown illustration error.';
+    res.status(502).json({ error: message });
+  } finally {
+    illustrationInProgress = false;
+  }
+});
+
 const port = Number(process.env.PORT || 3001);
 app.listen(port, '127.0.0.1', () => {
   console.log('PerchReedsy API listening on http://127.0.0.1:' + port);
