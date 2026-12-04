@@ -195,8 +195,8 @@ async def generate_text(request: TextRequest):
         raise HTTPException(status_code=409, detail="A text generation is already running.")
 
     async with text_generation_lock:
+        generator = InteractiveTextGenerator(headless=True)
         try:
-            generator = InteractiveTextGenerator(headless=True)
             generated = await generator.text(request.prompt, timeout=150.0)
 
             if not generated or not generated.strip():
@@ -206,6 +206,8 @@ async def generate_text(request: TextRequest):
             raise
         except Exception as exc:
             raise HTTPException(status_code=502, detail=f"Perchance text generation failed: {exc}") from exc
+        finally:
+            await generator.close()
 
 
 @app.post("/v1/images/generations")
@@ -224,8 +226,8 @@ async def generate_image(request: ImageRequest):
             else:
                 ratio = "1:1"
 
+        generator = InteractiveImageGenerator(headless=True)
         try:
-            generator = InteractiveImageGenerator(headless=True)
             result = await generator.image(
                 request.prompt,
                 style=style,
@@ -255,3 +257,5 @@ async def generate_image(request: ImageRequest):
             }
         except Exception as exc:
             raise HTTPException(status_code=502, detail=f"Perchance image generation failed: {exc}") from exc
+        finally:
+            await generator.close()
