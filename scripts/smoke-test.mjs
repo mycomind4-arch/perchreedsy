@@ -6,7 +6,9 @@ const base = 'http://127.0.0.1:5173';
 const api = 'http://127.0.0.1:3001';
 const child = spawn('npm', ['run', 'dev'], { stdio: 'inherit', env: process.env });
 let browser;
-let imageWorker;
+
+const liveText = process.env.AI_LIVE_TEST === 'true' || process.env.PERCHANCE_LIVE_TEST === 'true';
+const liveImage = process.env.AI_IMAGE_LIVE_TEST === 'true' || process.env.PERCHANCE_IMAGE_LIVE_TEST === 'true';
 
 async function waitFor(url, label) {
   let lastError;
@@ -26,78 +28,76 @@ try {
   await waitFor(base, 'Vite app');
 
   const health = await (await fetch(api + '/api/health')).json();
-  if (!health.ok || health.service !== 'perchreedsy-local') {
+  if (!health.ok || !String(health.service).startsWith('perchreedsy')) {
     throw new Error('Unexpected API health response: ' + JSON.stringify(health));
   }
   console.log('PASS API health endpoint');
 
-  const textValidation = await fetch(api + '/api/perchance/text', {
+  const textValidation = await fetch(api + '/api/ai/text', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: '' }),
   });
   if (textValidation.status !== 400) throw new Error('Empty text prompt should return HTTP 400, got ' + textValidation.status);
   console.log('PASS text endpoint validation');
 
-  const imageValidation = await fetch(api + '/api/perchance/illustrate', {
+  const imageValidation = await fetch(api + '/api/ai/illustrate', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scene: '' }),
   });
   if (imageValidation.status !== 400) throw new Error('Empty illustration scene should return HTTP 400, got ' + imageValidation.status);
   console.log('PASS illustration endpoint validation');
+
+  const methodValidation = await fetch(api + '/api/ai/text');
+  if (methodValidation.status !== 404 && methodValidation.status !== 405) {
+    throw new Error('GET on the text endpoint should be rejected, got ' + methodValidation.status);
+  }
+  console.log('PASS text endpoint rejects GET');
 
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(base, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /Perchance AI/i }).click();
-  await page.getByRole('heading', { name: /Perchance writing studio/i }).waitFor();
+  await page.getByRole('button', { name: /AI writing/i }).click();
+  await page.getByRole('heading', { name: /Writing studio/i }).waitFor();
   await page.getByPlaceholder(/Describe the scene/i).waitFor();
   if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join('; '));
-  console.log('PASS browser app loads and Perchance writing panel opens');
+  console.log('PASS browser app loads and writing panel opens');
 
-  if (process.env.PERCHANCE_IMAGE_LIVE_TEST === 'true') {
-    imageWorker = spawn('python', ['-m', 'uvicorn', 'app:app', '--host', '127.0.0.1', '--port', '8000'], {
-      cwd: new URL('../image_worker/', import.meta.url),
-      stdio: 'inherit',
-      env: process.env,
-    });
-    await waitFor('http://127.0.0.1:8000/health', 'Perchance image worker');
-    console.log('PASS local image worker health endpoint');
-  }
-
-  if (process.env.PERCHANCE_LIVE_TEST === 'true') {
-    const response = await fetch(api + '/api/perchance/text', {
+  if (liveText) {
+    const response = await fetch(api + '/api/ai/text', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: 'Write exactly one short sentence describing a red fox crossing a snowy forest path. Return only the sentence.' }),
+      body: JSON.stringify({
+        prompt: 'Write one short sentence describing a red fox crossing a snowy forest path. Return clean prose with no commentary.',
+      }),
       signal: AbortSignal.timeout(150000),
     });
     const data = await response.json();
     if (!response.ok || typeof data.text !== 'string' || data.text.trim().length < 5) {
-      throw new Error('Live Perchance text test failed: ' + JSON.stringify(data));
+      throw new Error('Live Workers AI text test failed: ' + JSON.stringify(data).slice(0, 800));
     }
-    console.log('PASS live Perchance text generation: ' + data.text.trim().slice(0, 180));
+    console.log('PASS live Workers AI text generation: ' + data.text.trim().slice(0, 180));
   } else {
-    console.log('SKIP live Perchance text generation (PERCHANCE_LIVE_TEST is not enabled)');
+    console.log('SKIP live Workers AI text generation (AI_LIVE_TEST is not enabled)');
   }
 
-  if (process.env.PERCHANCE_IMAGE_LIVE_TEST === 'true') {
-    const response = await fetch(api + '/api/perchance/illustrate', {
+  if (liveImage) {
+    const response = await fetch(api + '/api/ai/illustrate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         bookTitle: 'PerchReedsy integration test',
-        scene: 'A small red fox stands beneath a snow-covered pine tree at dawn, looking toward a warm golden light in the distant forest.',
+        prompt: 'A small red fox stands beneath a snow-covered pine tree at dawn, looking toward a warm golden light in the distant forest.',
         style: 'digital_painting',
       }),
       signal: AbortSignal.timeout(210000),
     });
     const data = await response.json();
-    if (!response.ok || (!data.imageDataUrl && !data.imageUrl) || typeof data.prompt !== 'string') {
-      throw new Error('Live Perchance image test failed: ' + JSON.stringify(data).slice(0, 1000));
+    if (!response.ok || !data.imageDataUrl || typeof data.prompt !== 'string') {
+      throw new Error('Live Workers AI image test failed: ' + JSON.stringify(data).slice(0, 1000));
     }
-    console.log('PASS live Perchance image generation; returned ' + (data.imageDataUrl ? 'base64 image data' : 'image URL'));
+    console.log('PASS live Workers AI image generation (' + data.model + ', ' + data.steps + ' step, ' + Math.round(data.imageDataUrl.length / 1024) + 'KB base64)');
   } else {
-    console.log('SKIP live Perchance image generation (PERCHANCE_IMAGE_LIVE_TEST is not enabled)');
+    console.log('SKIP live Workers AI image generation (AI_IMAGE_LIVE_TEST is not enabled)');
   }
 } catch (error) {
   console.error('SMOKE TEST FAILED:', error);
@@ -105,5 +105,4 @@ try {
 } finally {
   if (browser) await browser.close().catch(() => {});
   child.kill('SIGTERM');
-  if (imageWorker) imageWorker.kill('SIGTERM');
 }

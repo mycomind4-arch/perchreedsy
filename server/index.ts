@@ -1,6 +1,22 @@
 import express from 'express';
 import { randomBytes } from 'node:crypto';
 import { chromium } from 'playwright';
+import {
+  DEFAULT_IMAGE_MODEL,
+  DEFAULT_IMAGE_STEPS,
+  DEFAULT_TEXT_MODEL,
+  ILLUSTRATION_SYSTEM_PROMPT,
+  MAX_PROMPT_LENGTH,
+  MAX_SCENE_LENGTH,
+  TEXT_SYSTEM_PROMPT,
+  buildFinalImagePrompt,
+  buildImagePromptRequest,
+  clampSteps,
+  cleanImagePrompt,
+  extractText,
+  parseStructured,
+  withImagePromptInstruction,
+} from '../shared/ai';
 
 const port = Number(process.env.PORT || 3001);
 const app = express();
@@ -172,6 +188,109 @@ app.post('/api/perchance/illustrate', async (req, res) => {
     res.status(502).json({ error: message });
   } finally {
     illustrationInProgress = false;
+  }
+});
+
+
+/* ---------------------------------------------------------------------------
+ * Workers AI routes (production path).
+ *
+ * The deployed Worker calls the AI binding directly (worker/index.ts). The local
+ * dev server has no binding, so it uses the same models through the Cloudflare
+ * REST API. Both expose the identical JSON contract to the browser.
+ * ------------------------------------------------------------------------- */
+
+const cfAccountId = process.env.CLOUDFLARE_ACCOUNT_ID || '';
+const cfApiToken = process.env.CLOUDFLARE_API_TOKEN || '';
+const textModel = process.env.TEXT_MODEL || DEFAULT_TEXT_MODEL;
+const imageModel = process.env.IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
+const imageSteps = clampSteps(process.env.IMAGE_STEPS || DEFAULT_IMAGE_STEPS);
+
+async function runWorkersAi(model: string, inputs: unknown): Promise<unknown> {
+  if (!cfAccountId || !cfApiToken) {
+    throw new Error('Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN to use Workers AI from the local dev server.');
+  }
+  const response = await fetch(
+    'https://api.cloudflare.com/client/v4/accounts/' + cfAccountId + '/ai/run/' + model,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfApiToken },
+      body: JSON.stringify(inputs),
+      signal: AbortSignal.timeout(180000),
+    },
+  );
+  const data = await response.json().catch(() => ({})) as {
+    success?: boolean;
+    result?: unknown;
+    errors?: Array<{ message?: string }>;
+  };
+  if (!response.ok || data.success === false) {
+    throw new Error(data.errors?.[0]?.message || 'Workers AI returned HTTP ' + response.status + '.');
+  }
+  return data.result;
+}
+
+app.get('/api/ai/health', (_req, res) => {
+  res.json({ ok: true, service: 'perchreedsy', provider: 'Workers AI (REST)', textModel, imageModel, imageSteps });
+});
+
+app.post('/api/ai/text', async (req, res) => {
+  const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+  if (!prompt) return res.status(400).json({ error: 'A non-empty prompt is required.' });
+  if (prompt.length > MAX_PROMPT_LENGTH) {
+    return res.status(413).json({ error: 'Prompt is too long (' + MAX_PROMPT_LENGTH.toLocaleString('en-US') + ' character limit).' });
+  }
+  try {
+    const raw = await runWorkersAi(textModel, {
+      messages: [
+        { role: 'system', content: TEXT_SYSTEM_PROMPT },
+        { role: 'user', content: withImagePromptInstruction(prompt) },
+      ],
+      max_tokens: 1400,
+    });
+    const parsed = parseStructured(extractText(raw));
+    if (!parsed.text) return res.status(502).json({ error: 'The model returned an empty response. Try again.' });
+    res.json({ text: parsed.text, imagePrompt: parsed.imagePrompt, provider: 'Workers AI', model: textModel });
+  } catch (error) {
+    res.status(502).json({ error: error instanceof Error ? error.message : 'Workers AI text generation failed.' });
+  }
+});
+
+app.post('/api/ai/illustrate', async (req, res) => {
+  const suppliedPrompt = typeof req.body?.prompt === 'string' ? cleanImagePrompt(req.body.prompt) : '';
+  const scene = typeof req.body?.scene === 'string' ? req.body.scene.trim() : '';
+  const bookTitle = typeof req.body?.bookTitle === 'string' ? req.body.bookTitle.slice(0, 200) : '';
+  const style = typeof req.body?.style === 'string' ? req.body.style.slice(0, 80) : 'digital_painting';
+  if (!suppliedPrompt && !scene) return res.status(400).json({ error: 'An image prompt or scene text is required.' });
+  if (scene.length > MAX_SCENE_LENGTH) return res.status(413).json({ error: 'Scene text is too long.' });
+  try {
+    let imagePrompt = suppliedPrompt;
+    if (!imagePrompt) {
+      const raw = await runWorkersAi(textModel, {
+        messages: [
+          { role: 'system', content: ILLUSTRATION_SYSTEM_PROMPT },
+          { role: 'user', content: buildImagePromptRequest({ scene, bookTitle, style }) },
+        ],
+        max_tokens: 260,
+      });
+      imagePrompt = cleanImagePrompt(extractText(raw)).slice(0, 1200);
+    }
+    if (!imagePrompt) return res.status(502).json({ error: 'Could not prepare an illustration prompt.' });
+
+    const finalPrompt = buildFinalImagePrompt(imagePrompt, style, bookTitle);
+    const raw = await runWorkersAi(imageModel, { prompt: finalPrompt, steps: imageSteps }) as { image?: string } | string;
+    const base64 = typeof raw === 'string' ? raw : raw?.image;
+    if (!base64) return res.status(502).json({ error: 'Workers AI returned no image data.' });
+
+    res.json({
+      prompt: imagePrompt,
+      imageDataUrl: 'data:image/jpeg;base64,' + base64,
+      provider: 'Workers AI',
+      model: imageModel,
+      steps: imageSteps,
+    });
+  } catch (error) {
+    res.status(502).json({ error: error instanceof Error ? error.message : 'Workers AI image generation failed.' });
   }
 });
 

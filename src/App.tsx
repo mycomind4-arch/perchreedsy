@@ -71,10 +71,10 @@ function TopBar({ onToggleAI, aiOpen }: { onToggleAI: () => void; aiOpen: boolea
         <button
           onClick={onToggleAI}
           className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors ${aiOpen ? 'bg-violet-100 text-violet-800' : 'text-stone-600 hover:bg-stone-100'}`}
-          title="Perchance writing assistant"
+          title="AI writing assistant"
         >
           <Sparkles size={14} />
-          Perchance AI
+          AI writing
         </button>
         <button
           onClick={openLibrary}
