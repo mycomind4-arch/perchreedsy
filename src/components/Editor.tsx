@@ -360,7 +360,7 @@ export default function EditorPane() {
         type: 'paragraph',
         content: [{ type: 'text', text: part.replace(/\\n/g, ' ') }],
       }));
-      editor.chain().focus('end').insertContent(nodes).run();
+      editor.chain().focus().insertContent(nodes).run();
     };
     window.addEventListener('perchreedsy:insert-text', handleGeneratedText);
     return () => window.removeEventListener('perchreedsy:insert-text', handleGeneratedText);
