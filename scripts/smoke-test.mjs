@@ -60,7 +60,7 @@ try {
   await page.route('**/api/perchance/text', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ text: 'First generated paragraph.\\n\\nSecond generated paragraph.\\n\\nThird generated paragraph.' }),
+    body: JSON.stringify({ text: 'First generated paragraph.\n\nSecond generated paragraph.\n\nThird generated paragraph.' }),
   }));
   await page.getByRole('checkbox', { name: /Automatically generate a matching illustration/i }).uncheck();
   await page.getByPlaceholder(/Describe the scene/i).fill('Write a short scene in three paragraphs.');
