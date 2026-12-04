@@ -12,7 +12,7 @@ const modeLabels: Record<WritingMode, string> = {
   outline: 'Create an outline',
 };
 
-export default function WritingAssistant() {
+export default function WritingAssistant({ onClose }: { onClose: () => void }) {
   const { book, activeSectionId } = useBookStore();
   const [mode, setMode] = useState<WritingMode>('draft');
   const [instructions, setInstructions] = useState('');
@@ -74,7 +74,7 @@ export default function WritingAssistant() {
             <p className="text-[11px] text-stone-500">Draft alongside your manuscript</p>
           </div>
         </div>
-        <button onClick={() => window.dispatchEvent(new CustomEvent('perchreedsy:close-ai'))} className="p-1.5 rounded hover:bg-stone-100 text-stone-400" title="Close panel"><X size={16} /></button>
+        <button onClick={onClose} className="p-1.5 rounded hover:bg-stone-100 text-stone-400" title="Close panel"><X size={16} /></button>
       </div>
 
       <div className="p-4 space-y-3 border-b border-stone-100">
