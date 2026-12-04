@@ -58,7 +58,7 @@ try {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: 'Write exactly one short sentence describing a red fox crossing a snowy forest path. Return only the sentence.' }),
-      signal: AbortSignal.timeout(150000),
+      signal: AbortSignal.timeout(300000),
     });
     const data = await response.json();
     if (!response.ok || typeof data.text !== 'string' || data.text.trim().length < 5) {
@@ -67,6 +67,26 @@ try {
     console.log('PASS live Perchance text generation: ' + data.text.trim().slice(0, 180));
   } else {
     console.log('SKIP live Perchance generation (PERCHANCE_LIVE_TEST is not enabled)');
+  }
+
+  if (process.env.PERCHANCE_IMAGE_LIVE_TEST === 'true') {
+    const response = await fetch(api + '/api/perchance/illustrate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        bookTitle: 'PerchReedsy live test',
+        style: 'digital_painting',
+        scene: 'A red fox standing on a snowy forest path at sunrise, warm light filtering through pine trees.',
+      }),
+      signal: AbortSignal.timeout(480000),
+    });
+    const data = await response.json();
+    if (!response.ok || !(data.imageDataUrl || data.imageUrl)) {
+      throw new Error('Live Perchance illustration test failed: ' + JSON.stringify(data));
+    }
+    console.log('PASS live Perchance illustration generation');
+  } else {
+    console.log('SKIP live illustration generation (PERCHANCE_IMAGE_LIVE_TEST is not enabled)');
   }
 } catch (error) {
   console.error('SMOKE TEST FAILED:', error);
