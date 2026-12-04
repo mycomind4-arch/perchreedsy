@@ -79,6 +79,21 @@ try {
     throw new Error('Generated paragraphs were not inserted into the manuscript.');
   }
   console.log('PASS mocked Perchance draft inserts as separate manuscript paragraphs');
+  await page.route('**/api/perchance/illustrate', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      prompt: 'A cinematic red fox illustration in a snowy forest.',
+      imageDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL+7AAAAABJRU5ErkJggg==',
+    }),
+  }));
+  await page.getByRole('checkbox', { name: /Automatically generate a matching illustration/i }).check();
+  await page.getByPlaceholder(/Describe the scene/i).fill('Create a short fox scene and illustrate it.');
+  await page.getByRole('button', { name: 'Generate draft' }).click();
+  await page.getByAltText('Generated illustration for this scene').waitFor();
+  await page.getByRole('button', { name: /Insert illustration at cursor/i }).click();
+  await page.locator('.prose-editor img').waitFor();
+  console.log('PASS mocked background illustration displays and inserts into the manuscript');
 
   if (process.env.PERCHANCE_LIVE_TEST === 'true') {
     const response = await fetch(api + '/api/perchance/text', {
