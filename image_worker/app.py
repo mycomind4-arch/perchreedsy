@@ -5,10 +5,14 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from perchance import ImageGenerator
+from perchance import ImageGenerator, TextGenerator
 
 app = FastAPI(title="PerchReedsy Perchance Image Worker")
 generation_lock = asyncio.Lock()
+text_generation_lock = asyncio.Lock()
+
+class TextRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=14000)
 
 class ImageRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=7000)
@@ -20,6 +24,22 @@ class ImageRequest(BaseModel):
 @app.get("/health")
 async def health():
     return {"ok": True, "provider": "Perchance", "worker": "local"}
+
+@app.post("/v1/text/generations")
+async def generate_text(request: TextRequest):
+    if text_generation_lock.locked():
+        raise HTTPException(status_code=409, detail="A text generation is already running.")
+    async with text_generation_lock:
+        try:
+            async with TextGenerator() as generator:
+                generated = await generator.text(request.prompt, timeout=150.0)
+            if not generated or not generated.strip():
+                raise HTTPException(status_code=502, detail="Perchance returned an empty text response.")
+            return {"text": generated.strip(), "provider": "Perchance", "unofficial": True}
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Perchance text generation failed: {exc}") from exc
 
 @app.post("/v1/images/generations")
 async def generate_image(request: ImageRequest):
