@@ -65,7 +65,11 @@ try {
   await page.getByRole('checkbox', { name: /Automatically generate a matching illustration/i }).uncheck();
   await page.getByPlaceholder(/Describe the scene/i).fill('Write a short scene in three paragraphs.');
   await page.getByRole('button', { name: 'Generate draft' }).click();
-  await page.getByText('First generated paragraph.', { exact: true }).waitFor();
+  await page.locator('.whitespace-pre-wrap').waitFor();
+  const draftPreview = await page.locator('.whitespace-pre-wrap').first().innerText();
+  if (!draftPreview.includes('First generated paragraph.') || !draftPreview.includes('Third generated paragraph.')) {
+    throw new Error('Mock Perchance response did not appear in the draft preview: ' + draftPreview);
+  }
   await page.getByRole('button', { name: /Insert at saved cursor/i }).click();
   for (const paragraph of ['First generated paragraph.', 'Second generated paragraph.', 'Third generated paragraph.']) {
     await page.locator('.prose-editor p').filter({ hasText: paragraph }).waitFor();
