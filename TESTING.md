@@ -7,3 +7,5 @@
 The smoke test does not consume Perchance generation requests by default. Set `PERCHANCE_LIVE_TEST=true` to additionally make one real text-generation request. Image generation requires the separate Python image worker and is not covered by this browser/API smoke test.
 
 The GitHub Actions workflow runs these checks on pushes and pull requests to `main`.
+
+Live integration checks also exercise real Perchance text generation and a real generated illustration using the local worker.
