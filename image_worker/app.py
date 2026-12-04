@@ -1,10 +1,39 @@
 import asyncio
 import base64
+import os
+import platform
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from playwright.async_api import BrowserType
 from pydantic import BaseModel, Field
 from perchance import ImageGenerator, TextGenerator
+
+
+# Playwright dropped support for some older macOS Chromium builds. When the
+# system Chrome app is present, use it for the Perchance browser session.
+if (
+    platform.system() == "Darwin"
+    and Path("/Applications/Google Chrome.app").exists()
+):
+    os.environ.setdefault("PERCHANCE_BROWSER_CHANNEL", "chrome")
+
+
+_original_browser_launch = BrowserType.launch
+
+
+async def _launch_with_optional_system_chrome(self, *args, **kwargs):
+    if (
+        self.name == "chromium"
+        and os.environ.get("PERCHANCE_BROWSER_CHANNEL", "").lower() == "chrome"
+    ):
+        kwargs.setdefault("channel", "chrome")
+    return await _original_browser_launch(self, *args, **kwargs)
+
+
+# Scope this compatibility shim to the worker process only.
+BrowserType.launch = _launch_with_optional_system_chrome
 
 
 class InteractiveTextGenerator(TextGenerator):
@@ -50,7 +79,7 @@ async def generate_text(request: TextRequest):
 
     async with text_generation_lock:
         try:
-            # Use a visible browser on the user's Mac so a human can complete
+            # Use a visible browser on the user's machine so a human can complete
             # any Cloudflare/Turnstile check. No CAPTCHA is solved automatically.
             async with InteractiveTextGenerator(headless=False) as generator:
                 generated = await generator.text(request.prompt, timeout=150.0)
