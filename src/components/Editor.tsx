@@ -355,10 +355,11 @@ export default function EditorPane() {
       const custom = event as CustomEvent<{ text: string }>;
       const text = custom.detail?.text?.trim();
       if (!text) return;
-      const paragraphs = text.split(/\\n\\s*\\n/).map((part) => part.trim()).filter(Boolean);
+      const normalizedText = text.replace(/\\n/g, '\n').replace(/\r\n?/g, '\n').trim();
+      const paragraphs = normalizedText.split(/\n\s*\n/).map((part) => part.replace(/\n/g, ' ').trim()).filter(Boolean);
       const nodes = paragraphs.map((part) => ({
         type: 'paragraph',
-        content: [{ type: 'text', text: part.replace(/\\n/g, ' ') }],
+        content: [{ type: 'text', text: part }],
       }));
       editor.chain().focus().insertContent(nodes).run();
     };
