@@ -349,6 +349,23 @@ export default function EditorPane() {
     editor.commands.focus('start');
   }, [activeSection?.id, editor]);
 
+  useEffect(() => {
+    if (!editor) return;
+    const handleGeneratedText = (event: Event) => {
+      const custom = event as CustomEvent<{ text: string }>;
+      const text = custom.detail?.text?.trim();
+      if (!text) return;
+      const paragraphs = text.split(/\\n\\s*\\n/).map((part) => part.trim()).filter(Boolean);
+      const nodes = paragraphs.map((part) => ({
+        type: 'paragraph',
+        content: [{ type: 'text', text: part.replace(/\\n/g, ' ') }],
+      }));
+      editor.chain().focus('end').insertContent(nodes).run();
+    };
+    window.addEventListener('perchreedsy:insert-text', handleGeneratedText);
+    return () => window.removeEventListener('perchreedsy:insert-text', handleGeneratedText);
+  }, [editor]);
+
   const handleInsertImage = useCallback((url: string, alt: string) => {
     editor?.chain().focus().setImage({ src: url, alt }).run();
   }, [editor]);
