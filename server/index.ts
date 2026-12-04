@@ -2,7 +2,8 @@ import express from 'express';
 import { randomBytes } from 'node:crypto';
 import { chromium } from 'playwright';
 
-const port = Number(process.env.PORT || 3001);\nconst app = express();
+const port = Number(process.env.PORT || 3001);
+const app = express();
 app.use(express.json({ limit: '1mb' }));
 
 let generationInProgress = false;
@@ -120,7 +121,7 @@ app.post('/api/perchance/illustrate', async (req, res) => {
       bookTitle ? 'Book: ' + bookTitle : '',
       'Illustration style: ' + style,
       'Scene: ' + scene,
-    ].filter(Boolean).join('\\n\\n');
+    ].filter(Boolean).join('\n\n');
 
     const promptResponse = await fetch('http://127.0.0.1:' + port + '/api/perchance/text', {
       method: 'POST',
@@ -174,7 +175,6 @@ app.post('/api/perchance/illustrate', async (req, res) => {
   }
 });
 
-const port = Number(process.env.PORT || 3001);
 app.listen(port, '127.0.0.1', () => {
   console.log('PerchReedsy API listening on http://127.0.0.1:' + port);
 });
