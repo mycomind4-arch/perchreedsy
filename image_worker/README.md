@@ -1,6 +1,6 @@
 # PerchReedsy Perchance image worker
 
-This small local service adapts the unofficial `perchance-python` browser-driven image client to the OpenAI-compatible image endpoint used by PerchReedsy.
+This small local service adapts the unofficial `perchance-python` browser-driven text and image clients to the local endpoints used by PerchReedsy.
 
 ## Install and run
 
@@ -17,7 +17,7 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 
 Keep this process running while using PerchReedsy. Check it at http://127.0.0.1:8000/health.
 
-The worker accepts `POST /v1/images/generations` and returns an OpenAI-compatible base64 image response. It serializes image jobs so repeated chapter requests do not flood the unofficial service.
+The worker accepts `POST /v1/text/generations` for text prompts and `POST /v1/images/generations` for images. It serializes both kinds of jobs so repeated chapter requests do not flood the unofficial service.
 
 ## Important
 
