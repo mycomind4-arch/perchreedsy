@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Copy, Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { Copy, ImagePlus, Loader2, Plus, Sparkles, X } from 'lucide-react';
 import { useBookStore, extractTextFromJSON } from '../store/bookStore';
 
 type WritingMode = 'draft' | 'continue' | 'rewrite' | 'dialogue' | 'outline';
-
 const modeLabels: Record<WritingMode, string> = {
   draft: 'Write a new scene',
   continue: 'Continue this section',
@@ -19,9 +18,36 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [autoIllustrate, setAutoIllustrate] = useState(true);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imagePrompt, setImagePrompt] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageError, setImageError] = useState('');
 
   const section = book.sections.find((item) => item.id === activeSectionId);
   const context = useMemo(() => section ? extractTextFromJSON(section.content).slice(-9000) : '', [section?.id, section?.content]);
+
+  async function generateIllustration(scene: string) {
+    setImageBusy(true);
+    setImageError('');
+    setImagePrompt('');
+    setImageUrl('');
+    try {
+      const response = await fetch('/api/perchance/illustrate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scene, bookTitle: book.title, style: 'digital_painting' }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Illustration failed (${response.status})`);
+      setImagePrompt(data.prompt || '');
+      setImageUrl(data.imageDataUrl || data.imageUrl || '');
+    } catch (err) {
+      setImageError(err instanceof Error ? err.message : 'Could not generate the illustration.');
+    } finally {
+      setImageBusy(false);
+    }
+  }
 
   async function generate() {
     if (!instructions.trim()) {
@@ -31,6 +57,9 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
     setBusy(true);
     setError('');
     setResult('');
+    setImageUrl('');
+    setImagePrompt('');
+    setImageError('');
     const prompt = [
       'You are a skilled fiction co-writer helping draft a book. Follow the author instructions exactly. Preserve continuity, point of view, tense, character voice, and established facts. Do not add commentary before or after the requested prose.',
       `Book: ${book.title || 'Untitled'}`,
@@ -52,6 +81,9 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
       if (!response.ok) throw new Error(data.error || `Generation failed (${response.status})`);
       if (!data.text?.trim()) throw new Error('Perchance returned an empty response.');
       setResult(data.text.trim());
+      if (autoIllustrate && ['draft', 'continue'].includes(mode)) {
+        void generateIllustration(data.text.trim());
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to reach the local Perchance bridge.');
     } finally {
@@ -64,6 +96,13 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
     window.dispatchEvent(new CustomEvent('perchreedsy:insert-text', { detail: { text: result } }));
   }
 
+  function insertIllustration() {
+    if (!imageUrl) return;
+    window.dispatchEvent(new CustomEvent('perchreedsy:insert-image', {
+      detail: { src: imageUrl, alt: imagePrompt || 'Generated book illustration' },
+    }));
+  }
+
   return (
     <aside className="w-[360px] max-w-[42vw] flex-shrink-0 border-l border-stone-200 bg-white flex flex-col min-h-0">
       <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200">
@@ -71,7 +110,7 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
           <div className="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center"><Sparkles size={17} /></div>
           <div>
             <h2 className="text-sm font-semibold text-stone-800">Perchance writing studio</h2>
-            <p className="text-[11px] text-stone-500">Draft alongside your manuscript</p>
+            <p className="text-[11px] text-stone-500">Draft and illustrate in the background</p>
           </div>
         </div>
         <button onClick={onClose} className="p-1.5 rounded hover:bg-stone-100 text-stone-400" title="Close panel"><X size={16} /></button>
@@ -83,7 +122,8 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
           {Object.entries(modeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
         <div className="text-[11px] text-stone-500">Working in: <strong className="text-stone-700">{section?.title || 'No section selected'}</strong></div>
-        <textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={5} placeholder="Describe the scene, characters, events, tone, length, or changes you want…" className="w-full resize-y border border-stone-200 rounded-lg p-3 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100" />
+        <textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={4} placeholder="Describe the scene, characters, events, tone, length, or changes you want…" className="w-full resize-y border border-stone-200 rounded-lg p-3 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100" />
+        <label className="flex items-center gap-2 text-xs text-stone-600"><input type="checkbox" checked={autoIllustrate} onChange={(e) => setAutoIllustrate(e.target.checked)} /> Automatically generate a matching illustration in the background</label>
         <button onClick={generate} disabled={busy || !instructions.trim()} className="w-full flex items-center justify-center gap-2 rounded-lg bg-violet-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-violet-800 disabled:opacity-50 transition-colors">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
           {busy ? 'Generating with Perchance…' : 'Generate draft'}
@@ -100,13 +140,21 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
           <>
             <div className="whitespace-pre-wrap text-sm leading-7 text-stone-700 font-serif">{result}</div>
             <button onClick={insertDraft} className="mt-4 w-full flex items-center justify-center gap-2 rounded-lg border border-violet-200 text-violet-800 bg-violet-50 px-3 py-2 text-sm font-medium hover:bg-violet-100"><Plus size={15} /> Insert at saved cursor</button>
+            {autoIllustrate && (
+              <div className="mt-5 border-t border-stone-100 pt-4">
+                <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-stone-400 font-semibold mb-3"><ImagePlus size={14} /> Background illustration</div>
+                {imageBusy && <div className="flex items-center gap-2 text-xs text-stone-500"><Loader2 size={14} className="animate-spin" /> Preparing a scene prompt and generating its image…</div>}
+                {imageError && <div className="text-xs text-red-600 bg-red-50 p-2 rounded-lg">{imageError}<button onClick={() => generateIllustration(result)} className="ml-2 underline">Retry</button></div>}
+                {imageUrl && <><img src={imageUrl} alt="Generated illustration for this scene" className="w-full rounded-lg border border-stone-200" /><p className="mt-2 text-[11px] text-stone-500">{imagePrompt}</p><button onClick={insertIllustration} className="mt-2 w-full flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 px-3 py-2 text-sm"><ImagePlus size={14} /> Insert illustration at cursor</button></>}
+              </div>
+            )}
           </>
         ) : (
           <div className="text-sm text-stone-400 leading-6 py-8 text-center">Your generated prose will appear here. Review it first, then insert it into the active section.</div>
         )}
       </div>
       <div className="px-4 py-2 border-t border-stone-100 text-[10px] leading-4 text-stone-400">
-        Uses an unofficial Perchance text-generation bridge. Availability and rate limits are controlled by Perchance; generated text is not inserted until you choose to insert it.
+        Uses unofficial Perchance text and image bridges. Illustration generation also requires the local image service. Review all output before inserting it.
       </div>
     </aside>
   );
