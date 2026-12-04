@@ -1,0 +1,42 @@
+# PerchReedsy
+
+PerchReedsy is a local-first illustrated book studio based on the MIT-licensed DiveJump Write editor. It combines a Reedsy-inspired manuscript workspace with an optional Perchance writing assistant.
+
+## Included editor foundation
+
+- Rich-text chapter and section editor (Tiptap)
+- Front matter, chapters, and back matter
+- Multiple books with local IndexedDB persistence
+- Writing goals, notes, cover art, and manuscript templates
+- EPUB export and print-to-PDF
+- Local project/library backup and restore
+
+## Run locally
+
+Requirements: Node.js 20+ and a Chromium browser installed by Playwright.
+
+```bash
+npm install
+npx playwright install chromium
+npm run dev
+```
+
+Open http://127.0.0.1:5173. The Vite development server proxies `/api` requests to the local Express service on port 3001.
+
+## Perchance text generation
+
+Open **Perchance AI** in the top bar, describe the writing task, generate a draft, review it, and choose **Insert at cursor in manuscript** when you want to add it to the active section.
+
+The text adapter uses the unofficial Perchance text-generation web endpoint and a local Playwright browser session. Perchance does not document this as a stable public developer API. It may change, impose rate limits, or stop working; the adapter is isolated in `server/index.ts` so it can be replaced without changing the editor. It does not ask for a Perchance password or API key.
+
+The bridge binds only to `127.0.0.1`; do not expose it publicly. Generated text is not inserted automatically.
+
+## Reedsy Studio workflow
+
+Reedsy Studio remains the canonical place to sign in and manage your Reedsy account. PerchReedsy does not collect Reedsy credentials or automate account login. The current editor foundation supports its own project backup format plus EPUB/PDF export. DOCX/ODT import-export is a planned bridge milestone so manuscripts can move between Reedsy Studio and PerchReedsy more conveniently.
+
+## Notes
+
+- Manuscripts are stored locally in the browser. Export backups regularly.
+- Perchance availability and rate limits are controlled by Perchance.
+- The included DiveJump Write source is MIT licensed; see `LICENSE`.
