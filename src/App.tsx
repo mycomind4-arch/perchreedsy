@@ -42,8 +42,8 @@ function TopBar({ onToggleAI, aiOpen }: { onToggleAI: () => void; aiOpen: boolea
     <header className="flex items-center gap-2 px-4 py-2 bg-white border-b border-stone-200 z-10 flex-shrink-0">
       {/* Logo */}
       <div className="flex items-center gap-2 mr-4">
-        <img src="/app-icon.svg" alt="DiveJump" className="h-6 w-6" />
-        <span className="font-bold text-stone-800 tracking-tight text-base">DiveJump</span>
+        <img src="/app-icon.svg" alt="PerchReedsy" className="h-6 w-6" />
+        <span className="font-bold text-stone-800 tracking-tight text-base">PerchReedsy</span>
       </div>
 
       <div className="h-5 w-px bg-stone-200" />
