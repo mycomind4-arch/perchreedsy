@@ -15,7 +15,7 @@ The smoke test checks API health, rejects empty text and illustration requests, 
 
 ## Manual live Perchance test
 
-Perchance uses Cloudflare/Turnstile verification and does not provide a stable, documented public developer API. Live generation is therefore a manual local test, not a GitHub Actions gate. A human may need to complete the verification in the visible browser window.
+Perchance uses browser-based verification and does not provide a stable, documented public developer API. Live generation is therefore a manual local test, not a GitHub Actions gate. The app opens a persistent Chrome verification window only when you explicitly use **Connect text** or **Connect images**. Normal generation requests reuse the saved session and do not launch temporary browser windows.
 
 In terminal 1:
 
@@ -30,6 +30,8 @@ playwright install chromium
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
+In the app, open **Perchance AI** and select **Connect text**. Complete any human check in the one Chrome window that opens, return to the app, and select **Check connections**. Repeat with **Connect images**. The worker stores each verified session locally and reads it directly for subsequent API requests; it does not automate or solve CAPTCHAs.
+
 In terminal 2, from the project root:
 
 ```bash
@@ -39,7 +41,7 @@ PERCHANCE_LIVE_TEST=true npm test
 PERCHANCE_LIVE_TEST=true PERCHANCE_IMAGE_LIVE_TEST=true npm test
 ```
 
-The text-only test sends one real short text-generation request. Enabling the image flag adds a real illustration request; that flow first generates an image prompt with Perchance text and then requests an image. The worker opens a visible browser for the user to complete any verification; it does not solve CAPTCHAs automatically. Allow several minutes for manual verification and generation.
+The text-only test sends one real short text-generation request. Enabling the image flag adds a real illustration request; that flow first generates an image prompt with Perchance text and then requests an image. The tests are optional and never run in GitHub Actions.
 
 ## Image generation
 

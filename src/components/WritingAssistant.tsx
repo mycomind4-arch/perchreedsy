@@ -3,6 +3,8 @@ import { Copy, ImagePlus, Loader2, Plus, Sparkles, X } from 'lucide-react';
 import { useBookStore, extractTextFromJSON } from '../store/bookStore';
 
 type WritingMode = 'draft' | 'continue' | 'rewrite' | 'dialogue' | 'outline';
+type PerchanceService = 'text' | 'image';
+type ConnectionStatus = 'not_connected' | 'waiting' | 'verified' | 'error';
 const modeLabels: Record<WritingMode, string> = {
   draft: 'Write a new scene',
   continue: 'Continue this section',
@@ -23,11 +25,87 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
   const [imagePrompt, setImagePrompt] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [imageError, setImageError] = useState('');
+  const [textConnection, setTextConnection] = useState<ConnectionStatus>('not_connected');
+  const [imageConnection, setImageConnection] = useState<ConnectionStatus>('not_connected');
+  const [connectionBusy, setConnectionBusy] = useState<PerchanceService | 'check' | null>(null);
+  const [connectionMessage, setConnectionMessage] = useState('');
 
   const section = book.sections.find((item) => item.id === activeSectionId);
   const context = useMemo(() => section ? extractTextFromJSON(section.content).slice(-9000) : '', [section?.id, section?.content]);
 
+  function setServiceConnection(service: PerchanceService, status: ConnectionStatus) {
+    if (service === 'text') setTextConnection(status);
+    else setImageConnection(status);
+  }
+
+  async function refreshConnection(service: PerchanceService) {
+    const response = await fetch('/api/perchance/verification/status?service=' + service);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Could not check the Perchance connection.');
+    const status: ConnectionStatus = data.verified ? 'verified' : data.process_running ? 'waiting' : 'not_connected';
+    setServiceConnection(service, status);
+    return status;
+  }
+
+  async function connectService(service: PerchanceService) {
+    setConnectionBusy(service);
+    setConnectionMessage('');
+    try {
+      const response = await fetch('/api/perchance/verification/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Could not open the Perchance verification browser.');
+      setServiceConnection(service, data.status === 'verified' ? 'verified' : 'waiting');
+      setConnectionMessage(data.status === 'verified'
+        ? (service === 'text' ? 'Text generation is connected.' : 'Image generation is connected.')
+        : 'A single Chrome verification window has opened. Complete any human check there, then choose Check connections.');
+    } catch (err) {
+      setConnectionMessage(err instanceof Error ? err.message : 'Could not connect to Perchance.');
+      setServiceConnection(service, 'error');
+    } finally {
+      setConnectionBusy(null);
+    }
+  }
+
+  async function checkConnections() {
+    setConnectionBusy('check');
+    setConnectionMessage('');
+    try {
+      const results = await Promise.all([
+        refreshConnection('text'),
+        refreshConnection('image'),
+      ]);
+      setConnectionMessage(
+        results[0] === 'verified' && results[1] === 'verified'
+          ? 'Text and image generation are both connected.'
+          : results[0] === 'verified'
+            ? 'Text is connected. Connect image generation to enable automatic illustrations.'
+            : results[1] === 'verified'
+              ? 'Images are connected. Connect text generation before drafting.'
+              : 'Still waiting for verification. Finish the browser check, then check again.'
+      );
+    } catch (err) {
+      setConnectionMessage(err instanceof Error ? err.message : 'Could not check the Perchance connection.');
+    } finally {
+      setConnectionBusy(null);
+    }
+  }
+
+  const connectionLabel = (status: ConnectionStatus) => ({
+    not_connected: 'Not connected',
+    waiting: 'Waiting for browser',
+    verified: 'Connected',
+    error: 'Connection error',
+  })[status];
+
   async function generateIllustration(scene: string) {
+    if (imageConnection !== 'verified') {
+      setImageError('Connect image generation above first, then retry the illustration.');
+      return;
+    }
     setImageBusy(true);
     setImageError('');
     setImagePrompt('');
@@ -50,6 +128,10 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
   }
 
   async function generate() {
+    if (textConnection !== 'verified') {
+      setError('Connect Perchance text generation above and check the connection before generating.');
+      return;
+    }
     if (!instructions.trim()) {
       setError('Describe what you want Perchance to write.');
       return;
@@ -124,6 +206,20 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
         <div className="text-[11px] text-stone-500">Working in: <strong className="text-stone-700">{section?.title || 'No section selected'}</strong></div>
         <textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={4} placeholder="Describe the scene, characters, events, tone, length, or changes you want…" className="w-full resize-y border border-stone-200 rounded-lg p-3 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100" />
         <label className="flex items-center gap-2 text-xs text-stone-600"><input type="checkbox" checked={autoIllustrate} onChange={(e) => setAutoIllustrate(e.target.checked)} /> Automatically generate a matching illustration in the background</label>
+        <div className="rounded-lg border border-stone-200 bg-stone-50 p-3 space-y-2">
+          <div className="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Perchance connections</div>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span>Text: <strong className={textConnection === 'verified' ? 'text-emerald-700' : 'text-stone-600'}>{connectionLabel(textConnection)}</strong></span>
+            <button onClick={() => connectService('text')} disabled={connectionBusy !== null} className="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs text-stone-700 hover:border-violet-400 disabled:opacity-50">{connectionBusy === 'text' ? 'Opening…' : 'Connect text'}</button>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span>Images: <strong className={imageConnection === 'verified' ? 'text-emerald-700' : 'text-stone-600'}>{connectionLabel(imageConnection)}</strong></span>
+            <button onClick={() => connectService('image')} disabled={connectionBusy !== null} className="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs text-stone-700 hover:border-violet-400 disabled:opacity-50">{connectionBusy === 'image' ? 'Opening…' : 'Connect images'}</button>
+          </div>
+          <button onClick={checkConnections} disabled={connectionBusy !== null} className="w-full rounded-md border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs font-medium text-violet-800 hover:bg-violet-100 disabled:opacity-50">{connectionBusy === 'check' ? 'Checking…' : 'Check connections'}</button>
+          {connectionMessage && <p role="status" className="text-[11px] leading-4 text-stone-600">{connectionMessage}</p>}
+          <p className="text-[10px] leading-4 text-stone-400">Each service opens one visible Chrome window for any required human verification. Generation itself no longer opens temporary browser windows.</p>
+        </div>
         <button onClick={generate} disabled={busy || !instructions.trim()} className="w-full flex items-center justify-center gap-2 rounded-lg bg-violet-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-violet-800 disabled:opacity-50 transition-colors">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
           {busy ? 'Generating with Perchance…' : 'Generate draft'}

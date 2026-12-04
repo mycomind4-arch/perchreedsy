@@ -10,6 +10,41 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'perchreedsy-local', perchanceTextBridge: 'configured' });
 });
 
+app.post('/api/perchance/verification/start', async (req, res) => {
+  const service = req.body?.service === 'image' ? 'image' : req.body?.service === 'text' ? 'text' : null;
+  if (!service) return res.status(400).json({ error: 'Service must be text or image.' });
+  try {
+    const response = await fetch('http://127.0.0.1:8000/v1/verification/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await response.json().catch(() => ({})) as { status?: string; message?: string; detail?: string; error?: string };
+    if (!response.ok) return res.status(response.status).json({ error: data.detail || data.error || 'Could not start Perchance verification.' });
+    res.json(data);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown verification error.';
+    res.status(502).json({ error: message + (/ECONNREFUSED|fetch failed/i.test(message) ? ' Start the local Perchance worker first.' : '') });
+  }
+});
+
+app.get('/api/perchance/verification/status', async (req, res) => {
+  const service = req.query.service === 'image' ? 'image' : req.query.service === 'text' ? 'text' : null;
+  if (!service) return res.status(400).json({ error: 'Service must be text or image.' });
+  try {
+    const response = await fetch('http://127.0.0.1:8000/v1/verification/status?service=' + service, {
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: data.detail || 'Could not read Perchance verification status.' });
+    res.json(data);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown verification status error.';
+    res.status(502).json({ error: message });
+  }
+});
+
 app.post('/api/perchance/text', async (req, res) => {
   const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
   if (!prompt) return res.status(400).json({ error: 'A non-empty prompt is required.' });
@@ -88,7 +123,7 @@ app.post('/api/perchance/illustrate', async (req, res) => {
       signal: AbortSignal.timeout(300000),
     });
     const imageData = await imageResponse.json().catch(() => ({})) as {
-      data?: Array<{ url?: string; b64_json?: string; revised_prompt?: string }>;
+      data?: Array<{ url?: string; b64_json?: string; mime_type?: string; revised_prompt?: string }>;
       error?: string | { message?: string };
     };
     if (!imageResponse.ok) {
@@ -102,7 +137,7 @@ app.post('/api/perchance/illustrate', async (req, res) => {
     res.json({
       prompt: imagePrompt,
       imageUrl: image.url || null,
-      imageDataUrl: image.b64_json ? 'data:image/png;base64,' + image.b64_json : null,
+      imageDataUrl: image.b64_json ? 'data:' + (image.mime_type || 'image/png') + ';base64,' + image.b64_json : null,
       provider: 'Perchance',
     });
   } catch (error) {

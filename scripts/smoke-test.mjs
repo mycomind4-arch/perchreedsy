@@ -48,10 +48,21 @@ try {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  await page.route('**/api/perchance/verification/status*', async route => {
+    const service = new URL(route.request().url()).searchParams.get('service') || 'text';
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ service, verified: true, process_running: false }),
+    });
+  });
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /Perchance AI/i }).click();
   await page.getByRole('heading', { name: /Perchance writing studio/i }).waitFor();
   await page.getByPlaceholder(/Describe the scene/i).waitFor();
+  await page.getByRole('button', { name: 'Check connections' }).click();
+  await page.getByText('Text: Connected').waitFor();
+  await page.getByText('Images: Connected').waitFor();
   if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join('; '));
   console.log('PASS browser app loads and Perchance writing panel opens');
   await page.getByText('Chapter 1', { exact: true }).first().click();
