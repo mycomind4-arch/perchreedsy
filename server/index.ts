@@ -2,7 +2,7 @@ import express from 'express';
 import { randomBytes } from 'node:crypto';
 import { chromium } from 'playwright';
 
-const app = express();
+const port = Number(process.env.PORT || 3001);\nconst app = express();
 app.use(express.json({ limit: '1mb' }));
 
 let generationInProgress = false;
