@@ -7,7 +7,7 @@ type WritingMode = 'draft' | 'continue' | 'rewrite' | 'dialogue' | 'outline';
 const modeLabels: Record<WritingMode, string> = {
   draft: 'Write a new scene',
   continue: 'Continue this section',
-  rewrite: 'Rewrite selected context',
+  rewrite: 'Rewrite this section',
   dialogue: 'Write dialogue',
   outline: 'Create an outline',
 };
@@ -99,7 +99,7 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
         {result ? (
           <>
             <div className="whitespace-pre-wrap text-sm leading-7 text-stone-700 font-serif">{result}</div>
-            <button onClick={insertDraft} className="mt-4 w-full flex items-center justify-center gap-2 rounded-lg border border-violet-200 text-violet-800 bg-violet-50 px-3 py-2 text-sm font-medium hover:bg-violet-100"><Plus size={15} /> Insert at cursor in manuscript</button>
+            <button onClick={insertDraft} className="mt-4 w-full flex items-center justify-center gap-2 rounded-lg border border-violet-200 text-violet-800 bg-violet-50 px-3 py-2 text-sm font-medium hover:bg-violet-100"><Plus size={15} /> Insert at saved cursor</button>
           </>
         ) : (
           <div className="text-sm text-stone-400 leading-6 py-8 text-center">Your generated prose will appear here. Review it first, then insert it into the active section.</div>
