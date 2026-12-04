@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   StickyNote,
   Target,
   Upload,
   Palette,
   LayoutGrid,
+  Sparkles,
 } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import EditorPane from './components/Editor';
@@ -14,9 +15,10 @@ import ExportModal from './components/ExportModal';
 import TemplateModal from './components/TemplateModal';
 import LibraryModal from './components/LibraryModal';
 import { useBookStore } from './store/bookStore';
+import WritingAssistant from './components/WritingAssistant';
 import './styles/editor.css';
 
-function TopBar() {
+function TopBar({ onToggleAI, aiOpen }: { onToggleAI: () => void; aiOpen: boolean }) {
   const {
     book,
     showNotesPanel,
@@ -66,6 +68,14 @@ function TopBar() {
 
       {/* Actions */}
       <div className="flex items-center gap-1">
+        <button
+          onClick={onToggleAI}
+          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors ${aiOpen ? 'bg-violet-100 text-violet-800' : 'text-stone-600 hover:bg-stone-100'}`}
+          title="Perchance writing assistant"
+        >
+          <Sparkles size={14} />
+          Perchance AI
+        </button>
         <button
           onClick={openLibrary}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-600 hover:bg-stone-100 rounded-lg transition-colors"
@@ -117,6 +127,7 @@ function TopBar() {
 }
 
 export default function App() {
+  const [aiOpen, setAiOpen] = useState(false);
   const {
     book,
     activeSectionId,
@@ -137,10 +148,11 @@ export default function App() {
 
   return (
     <div className="h-screen flex flex-col bg-white overflow-hidden">
-      <TopBar />
+      <TopBar aiOpen={aiOpen} onToggleAI={() => setAiOpen((open) => !open)} />
       <div className="flex flex-1 min-h-0 overflow-hidden">
         <Sidebar />
         <EditorPane />
+        {aiOpen && <WritingAssistant />}
         {showNotesPanel && <NotesPanel />}
         {showGoalPanel && <GoalPanel />}
       </div>
