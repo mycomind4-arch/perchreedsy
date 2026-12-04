@@ -24,6 +24,8 @@ cd image_worker
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# macOS: the worker automatically uses /Applications/Google Chrome.app when present.
+# Linux/Windows: install Playwright Chromium when needed:
 playwright install chromium
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
