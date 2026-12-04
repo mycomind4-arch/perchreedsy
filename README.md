@@ -13,17 +13,22 @@ PerchReedsy is a local-first illustrated book studio based on the MIT-licensed D
 
 ## Run locally
 
-Requirements: Node.js 20+, Python 3.11+, and Chromium installed for both Node Playwright and the Python Perchance client.
+Requirements: Node.js 20+, Python 3.11+, and Google Chrome or Playwright Chromium. On macOS, the local worker automatically uses the installed Google Chrome app when available.
 
 ```bash
 npm install
 npx playwright install chromium
+
+# On macOS 13, use installed Chrome for the Node smoke test if bundled Chromium is unsupported:
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm test
 
 # In a second terminal:
 cd image_worker
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# The worker uses system Google Chrome on macOS when available.
+# On Linux/Windows, install the Playwright browser if it is not already installed:
 playwright install chromium
 uvicorn app:app --host 127.0.0.1 --port 8000
 
