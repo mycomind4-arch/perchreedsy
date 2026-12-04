@@ -69,7 +69,7 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
       context ? `Existing section context (for continuity; do not repeat it):\\n${context}` : '',
       `Author's instructions: ${instructions.trim()}`,
       'Return clean manuscript text with natural paragraph breaks.'
-    ].filter(Boolean).join('\\n\\n');
+    ].filter(Boolean).join('\n\n');
 
     try {
       const response = await fetch('/api/perchance/text', {
