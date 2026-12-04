@@ -13,11 +13,21 @@ PerchReedsy is a local-first illustrated book studio based on the MIT-licensed D
 
 ## Run locally
 
-Requirements: Node.js 20+ and a Chromium browser installed by Playwright.
+Requirements: Node.js 20+, Python 3.11+, and Chromium installed for both Node Playwright and the Python Perchance client.
 
 ```bash
 npm install
 npx playwright install chromium
+
+# In a second terminal:
+cd image_worker
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+uvicorn app:app --host 127.0.0.1 --port 8000
+
+# Back in the project root:
 npm run dev
 ```
 
@@ -27,7 +37,7 @@ Open http://127.0.0.1:5173. The Vite development server proxies `/api` requests 
 
 Open **Perchance AI** in the top bar, describe the writing task, generate a draft, review it, and choose **Insert at cursor in manuscript** when you want to add it to the active section.
 
-The text adapter uses the unofficial Perchance text-generation web endpoint and a local Playwright browser session. Perchance does not document this as a stable public developer API. It may change, impose rate limits, or stop working; the adapter is isolated in `server/index.ts` so it can be replaced without changing the editor. It does not ask for a Perchance password or API key.
+The text adapter forwards prompts to the local Python worker, which uses the current unofficial `perchance-python` client and its browser-based verification flow. Perchance does not document this as a stable public developer API. It may change, impose rate limits, or require an interactive verification step. It does not ask for a Perchance password or API key.
 
 The bridge binds only to `127.0.0.1`; do not expose it publicly. Generated text is not inserted automatically.
 
@@ -35,7 +45,7 @@ The bridge binds only to `127.0.0.1`; do not expose it publicly. Generated text 
 
 The writing panel can automatically prepare an illustration prompt from a newly generated scene, then send it to the local image worker. Images are shown for review and are inserted only when you choose **Insert illustration at cursor**.
 
-Start the image worker in a second terminal:
+The same worker handles both text and image generation. Start it in a second terminal:
 
 ```bash
 cd image_worker
