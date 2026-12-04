@@ -21,7 +21,7 @@ app.post('/api/perchance/text', async (req, res) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt }),
-      signal: AbortSignal.timeout(165000),
+      signal: AbortSignal.timeout(300000),
     });
     const data = await response.json().catch(() => ({})) as { text?: string; error?: string; detail?: string };
     if (!response.ok) {
@@ -85,7 +85,7 @@ app.post('/api/perchance/illustrate', async (req, res) => {
         response_format: 'b64_json',
         extra_body: { style, ratio: '1:1' },
       }),
-      signal: AbortSignal.timeout(180000),
+      signal: AbortSignal.timeout(300000),
     });
     const imageData = await imageResponse.json().catch(() => ({})) as {
       data?: Array<{ url?: string; b64_json?: string; revised_prompt?: string }>;
