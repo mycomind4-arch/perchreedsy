@@ -66,7 +66,7 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
       `Author: ${book.author || 'Not specified'}`,
       `Current section: ${section?.title || 'Unselected'}`,
       `Task: ${modeLabels[mode]}`,
-      context ? `Existing section context (for continuity; do not repeat it):\\n${context}` : '',
+      context ? `Existing section context (for continuity; do not repeat it):\n${context}` : '',
       `Author's instructions: ${instructions.trim()}`,
       'Return clean manuscript text with natural paragraph breaks.'
     ].filter(Boolean).join('\n\n');
