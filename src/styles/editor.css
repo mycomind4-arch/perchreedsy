@@ -1,0 +1,354 @@
+/* ============================================================
+   Editor styles — Tiptap prose and template theming
+   ============================================================ */
+
+/* ---- Base editor container ---- */
+.prose-editor {
+  min-height: 400px;
+  outline: none;
+  caret-color: #3A6E82;
+}
+
+/* ---- Placeholder ---- */
+.prose-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+}
+
+/* ---- Paragraph base ---- */
+.prose-editor p {
+  margin: 0 0 0 0;
+  line-height: inherit;
+}
+
+/* ---- Scene break (horizontal rule) ---- */
+.prose-editor hr.scene-break,
+.prose-editor hr {
+  border: none;
+  margin: 2em 0;
+  position: relative;
+  height: 1.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1em;
+  letter-spacing: 0.5em;
+}
+
+.prose-editor hr::after {
+  content: '* * *';
+  display: block;
+  color: #9ca3af;
+}
+
+/* ---- Headings ---- */
+.prose-editor h1 {
+  font-size: 1.7em;
+  font-weight: 700;
+  margin: 0.5em 0 0.75em;
+  line-height: 1.2;
+}
+
+.prose-editor h2 {
+  font-size: 1.3em;
+  font-weight: 600;
+  margin: 1.5em 0 0.5em;
+}
+
+.prose-editor h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin: 1.2em 0 0.4em;
+}
+
+/* ---- Blockquote ---- */
+.prose-editor blockquote {
+  border-left: 3px solid #e5e7eb;
+  padding-left: 1.2em;
+  margin: 1em 0;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* ---- Lists ---- */
+.prose-editor ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin: 0.75em 0;
+}
+
+.prose-editor ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin: 0.75em 0;
+}
+
+.prose-editor li {
+  margin: 0.25em 0;
+}
+
+.prose-editor li p {
+  margin: 0;
+}
+
+/* ---- Marks ---- */
+.prose-editor strong { font-weight: 700; }
+.prose-editor em { font-style: italic; }
+.prose-editor u { text-decoration: underline; }
+.prose-editor s { text-decoration: line-through; }
+.prose-editor mark { background: #fef08a; border-radius: 2px; padding: 0 2px; }
+
+/* ---- Images ---- */
+.prose-editor img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.5em auto;
+  border-radius: 4px;
+}
+
+.prose-editor img.ProseMirror-selectednode {
+  outline: 2px solid #3A6E82;
+  border-radius: 4px;
+}
+
+/* ---- Text align ---- */
+.prose-editor [style*="text-align: center"],
+.prose-editor .text-center { text-align: center; }
+.prose-editor [style*="text-align: right"],
+.prose-editor .text-right { text-align: right; }
+.prose-editor [style*="text-align: justify"],
+.prose-editor .text-justify { text-align: justify; }
+
+/* ============================================================
+   Template theming
+   ============================================================ */
+
+/* ---- Standard template (Reedsy) ---- */
+.editor-paper.template-reedsy {
+  font-family: Merriweather, Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #1c1917;
+}
+
+.template-reedsy .section-chapter-title {
+  font-family: Lato, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #1c1917;
+}
+
+/* ---- Classic template ---- */
+.editor-paper.template-classic {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.1rem;
+  line-height: 2;
+  color: #111827;
+}
+
+.template-classic .section-chapter-title {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #111827;
+}
+
+/* ---- Romance template ---- */
+.editor-paper.template-romance {
+  font-family: Garamond, "EB Garamond", Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #1c1917;
+}
+
+.template-romance .section-chapter-title {
+  font-family: Garamond, "EB Garamond", Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: #1c1917;
+}
+
+.editor-paper.template-romance blockquote {
+  border-left-color: #d4a5a5;
+  color: #6b4c4c;
+}
+
+/* ---- Chapter header block ---- */
+.editor-section-header .section-chapter-title {
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- Chapter number display (above title in editor) ---- */
+.chapter-number-display {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.2em;
+}
+
+/* ============================================================
+   Paragraph indent toggle — book typesetting (p + p approach)
+   per Chicago Manual of Style / Reedsy Studio conventions.
+
+   Rule: indent a paragraph ONLY when it directly follows
+   another (non-empty) paragraph. The first paragraph after
+   a chapter start, heading, scene break, blockquote, or an
+   empty paragraph (paragraph break) is never indented.
+   ============================================================ */
+
+/* indent-on: professional book indentation */
+.editor-paper.indent-on p {
+  text-indent: 0;
+  margin: 0;
+}
+/* Core rule: paragraph after paragraph → indent */
+.editor-paper.indent-on p + p {
+  text-indent: 1.5em;
+}
+/* Reset indent after headings */
+.editor-paper.indent-on h1 + p,
+.editor-paper.indent-on h2 + p,
+.editor-paper.indent-on h3 + p {
+  text-indent: 0;
+}
+/* Reset indent after scene breaks */
+.editor-paper.indent-on hr + p {
+  text-indent: 0;
+}
+/* Reset indent after blockquotes and lists */
+.editor-paper.indent-on blockquote + p,
+.editor-paper.indent-on ul + p,
+.editor-paper.indent-on ol + p {
+  text-indent: 0;
+}
+/* Empty paragraph (Enter at start of line = paragraph break)
+   resets the indent chain — the next paragraph starts fresh. */
+.editor-paper.indent-on p:has(> br:only-child) + p {
+  text-indent: 0;
+}
+/* The empty paragraph itself should never appear indented */
+.editor-paper.indent-on p:has(> br:only-child) {
+  text-indent: 0;
+}
+
+/* indent-off: modern blog-style with spacing between paragraphs */
+.editor-paper.indent-off p {
+  text-indent: 0 !important;
+  margin-bottom: 0.8em;
+}
+
+/* ============================================================
+   Epigraph layout
+   ============================================================ */
+
+.epigraph-paper {
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5rem 3rem;
+  position: relative;
+  /* no standard px-12 py-10, the paper adds its own */
+}
+
+.epigraph-block {
+  margin-left: 22%;
+  max-width: 62%;
+}
+
+.epigraph-quote {
+  font-style: italic;
+  text-indent: 0 !important;
+  line-height: 1.65;
+  margin: 0 0 0.65em 0;
+  color: #1c1917;
+}
+
+.epigraph-attribution {
+  text-align: right;
+  font-style: normal;
+  font-size: 0.88em;
+  color: #57534e;
+  text-indent: 0 !important;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+/* Interactive states when clicking to edit */
+.epigraph-clickable {
+  cursor: text;
+  border-radius: 2px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  transition: background 0.15s;
+}
+.epigraph-clickable:hover {
+  background: #f5f5f4;
+  outline: 1px dashed #d4d4d4;
+}
+
+.epigraph-placeholder {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Inline textarea/input when editing epigraph fields */
+.epigraph-textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid #3A6E82;
+  outline: none;
+  resize: none;
+  font-style: italic;
+  line-height: 1.65;
+  color: #1c1917;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+  margin: 0;
+}
+
+.epigraph-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid #3A6E82;
+  outline: none;
+  text-align: right;
+  font-size: 0.88em;
+  color: #57534e;
+  font-family: inherit;
+  padding: 0;
+  margin: 0;
+}
+
+.epigraph-hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  color: #d4d4d4;
+  pointer-events: none;
+  font-style: italic;
+}
+
+/* ============================================================
+   Tiptap focus ring
+   ============================================================ */
+.ProseMirror-focused {
+  outline: none;
+}
