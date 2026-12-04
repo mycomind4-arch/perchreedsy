@@ -6,6 +6,7 @@ const base = 'http://127.0.0.1:5173';
 const api = 'http://127.0.0.1:3001';
 const child = spawn('npm', ['run', 'dev'], { stdio: 'inherit', env: process.env });
 let browser;
+let imageWorker;
 
 async function waitFor(url, label) {
   let lastError;
@@ -53,6 +54,16 @@ try {
   if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join('; '));
   console.log('PASS browser app loads and Perchance writing panel opens');
 
+  if (process.env.PERCHANCE_IMAGE_LIVE_TEST === 'true') {
+    imageWorker = spawn('python', ['-m', 'uvicorn', 'app:app', '--host', '127.0.0.1', '--port', '8000'], {
+      cwd: new URL('../image_worker/', import.meta.url),
+      stdio: 'inherit',
+      env: process.env,
+    });
+    await waitFor('http://127.0.0.1:8000/health', 'Perchance image worker');
+    console.log('PASS local image worker health endpoint');
+  }
+
   if (process.env.PERCHANCE_LIVE_TEST === 'true') {
     const response = await fetch(api + '/api/perchance/text', {
       method: 'POST',
@@ -66,7 +77,27 @@ try {
     }
     console.log('PASS live Perchance text generation: ' + data.text.trim().slice(0, 180));
   } else {
-    console.log('SKIP live Perchance generation (PERCHANCE_LIVE_TEST is not enabled)');
+    console.log('SKIP live Perchance text generation (PERCHANCE_LIVE_TEST is not enabled)');
+  }
+
+  if (process.env.PERCHANCE_IMAGE_LIVE_TEST === 'true') {
+    const response = await fetch(api + '/api/perchance/illustrate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        bookTitle: 'PerchReedsy integration test',
+        scene: 'A small red fox stands beneath a snow-covered pine tree at dawn, looking toward a warm golden light in the distant forest.',
+        style: 'digital_painting',
+      }),
+      signal: AbortSignal.timeout(210000),
+    });
+    const data = await response.json();
+    if (!response.ok || (!data.imageDataUrl && !data.imageUrl) || typeof data.prompt !== 'string') {
+      throw new Error('Live Perchance image test failed: ' + JSON.stringify(data).slice(0, 1000));
+    }
+    console.log('PASS live Perchance image generation; returned ' + (data.imageDataUrl ? 'base64 image data' : 'image URL'));
+  } else {
+    console.log('SKIP live Perchance image generation (PERCHANCE_IMAGE_LIVE_TEST is not enabled)');
   }
 } catch (error) {
   console.error('SMOKE TEST FAILED:', error);
@@ -74,4 +105,5 @@ try {
 } finally {
   if (browser) await browser.close().catch(() => {});
   child.kill('SIGTERM');
+  if (imageWorker) imageWorker.kill('SIGTERM');
 }
