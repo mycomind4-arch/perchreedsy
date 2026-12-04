@@ -31,6 +31,25 @@ The text adapter uses the unofficial Perchance text-generation web endpoint and 
 
 The bridge binds only to `127.0.0.1`; do not expose it publicly. Generated text is not inserted automatically.
 
+## Automatic Perchance illustrations
+
+The writing panel can automatically prepare an illustration prompt from a newly generated scene, then send it to the local image worker. Images are shown for review and are inserted only when you choose **Insert illustration at cursor**.
+
+Start the image worker in a second terminal:
+
+```bash
+cd image_worker
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Keep it running at `http://127.0.0.1:8000` while using PerchReedsy. The app sends generated scene prompts to its `/v1/images/generations` endpoint. The worker uses the unofficial `perchance-python` browser client; this can stop working if Perchance changes its site or verification.
+
+The illustration flow uses a second Perchance text request to write the image prompt, then an image-generation request. It runs after the prose has appeared, so you can review or insert the text while the image is being prepared. Automatic illustrations can be switched off in the writing panel.
+
 ## Reedsy Studio workflow
 
 Reedsy Studio remains the canonical place to sign in and manage your Reedsy account. PerchReedsy does not collect Reedsy credentials or automate account login. The current editor foundation supports its own project backup format plus EPUB/PDF export. DOCX/ODT import-export is a planned bridge milestone so manuscripts can move between Reedsy Studio and PerchReedsy more conveniently.
