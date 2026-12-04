@@ -1,13 +1,43 @@
 # PerchReedsy verification
 
-`npm run build` compiles TypeScript and builds the Vite production bundle.
+## Repeatable build and browser smoke tests
 
-`npm test` starts the local Express API and Vite app, checks the API health and request validation routes, opens the app in Chromium, and verifies that the Perchance writing panel opens.
+These checks do not contact Perchance and are suitable for GitHub Actions:
 
-The smoke test does not consume Perchance generation requests by default. Set `PERCHANCE_LIVE_TEST=true` to additionally make one real text-generation request. Image generation requires the separate Python image worker and is not covered by this browser/API smoke test.
+```bash
+npm install
+npx playwright install chromium
+npm run build
+npm test
+```
 
-The GitHub Actions workflow runs these checks on pushes and pull requests to `main`.
+The smoke test checks API health, rejects empty text and illustration requests, opens the editor in Chromium, and verifies that the Perchance writing panel opens without browser runtime errors.
 
-Live integration checks also exercise real Perchance text generation and a real generated illustration using the local worker.
+## Manual live Perchance test
 
-The live workflow uses the browser-verified Python client for both Perchance text and image generation.
+Perchance uses Cloudflare/Turnstile verification and does not provide a stable, documented public developer API. Live generation is therefore a manual local test, not a GitHub Actions gate. A human may need to complete the verification in the visible browser window.
+
+In terminal 1:
+
+```bash
+cd image_worker
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+In terminal 2, from the project root:
+
+```bash
+PERCHANCE_LIVE_TEST=true npm test
+```
+
+The test sends one real short text-generation request. The worker opens a visible browser for the user to complete any verification; it does not solve CAPTCHAs automatically.
+
+## Image generation
+
+The illustration endpoint first asks Perchance for an image prompt, then makes a separate Perchance image-generation request. Test it only after live text generation succeeds. Generated results remain local and should be reviewed before insertion into a manuscript.
+
+Do not expose the worker beyond `127.0.0.1`. Never put Perchance cookies, browser storage state, or credentials in source control.
