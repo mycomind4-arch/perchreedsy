@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
 import type { Book, Section, SectionType, Note, Template, DailyGoal } from '../types';
+import { useSaveStatus } from './saveStatus';
 
 // Storage adapter backed by IndexedDB (via idb-keyval).
 // On first access, any existing value in localStorage is transparently
@@ -17,7 +18,16 @@ const idbStorage = {
     }
     return (await idbGet<string>(key)) ?? null;
   },
-  setItem: (key: string, value: string): Promise<void> => idbSet(key, value),
+  setItem: async (key: string, value: string): Promise<void> => {
+    useSaveStatus.getState().mark('saving');
+    try {
+      await idbSet(key, value);
+      useSaveStatus.getState().mark('saved');
+    } catch (error) {
+      useSaveStatus.getState().mark('error');
+      throw error;
+    }
+  },
   removeItem: (key: string): Promise<void> => idbDel(key),
 };
 
@@ -458,6 +468,14 @@ export const useBookStore = create<BookStore>()(
       name: 'book-editor-storage',
       version: 3,
       storage: createJSONStorage(() => idbStorage),
+      // Panel and modal flags are session UI, not manuscript data. Persisting
+      // them made the app reopen with dialogs already open.
+      partialize: (state) => ({
+        book: state.book,
+        allBooks: state.allBooks,
+        currentBookId: state.currentBookId,
+        activeSectionId: state.activeSectionId,
+      }),
       migrate: (persisted, version) => {
         const s = persisted as {
           book?: Partial<Book> & { id?: string };

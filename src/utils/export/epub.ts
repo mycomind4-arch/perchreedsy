@@ -338,7 +338,90 @@ ${items}
 </html>`;
 }
 
+
+/** Fetches a stored image and returns it as a data URL for embedding. */
+async function fetchAsDataUrl(src: string): Promise<string> {
+  if (src.startsWith('data:')) return src;
+  if (!src.startsWith('/') && !/^https?:/i.test(src)) return src;
+  try {
+    const response = await fetch(src);
+    if (!response.ok) return src;
+    const blob = await response.blob();
+    return await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : src);
+      reader.onerror = () => resolve(src);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return src;
+  }
+}
+
+/**
+ * Images live in object storage and the manuscript only holds their URL, so an
+ * EPUB would ship broken links. Rewrite every stored image back into an inline
+ * data URL before the archive is built.
+ */
+async function inlineRemoteImages(book: Book): Promise<Book> {
+  const collect = (node: unknown, out: Set<string>): void => {
+    if (!node || typeof node !== 'object') return;
+    const record = node as { type?: string; attrs?: Record<string, unknown>; content?: unknown[] };
+    if (record.type === 'image') {
+      const src = record.attrs?.src;
+      if (typeof src === 'string' && src && !src.startsWith('data:')) out.add(src);
+    }
+    if (Array.isArray(record.content)) record.content.forEach((child) => collect(child, out));
+  };
+
+  const sources = new Set<string>();
+  const docs = new Map<string, Record<string, unknown>>();
+
+  for (const sec of book.sections) {
+    if (isEpigraphSec(sec)) continue;
+    let doc: unknown;
+    try {
+      doc = JSON.parse(sec.content);
+    } catch {
+      continue;
+    }
+    if (!doc || typeof doc !== 'object') continue;
+    collect(doc, sources);
+    docs.set(sec.id, doc as Record<string, unknown>);
+  }
+
+  if (sources.size === 0) return book;
+
+  const resolved = new Map<string, string>();
+  await Promise.all(
+    [...sources].map(async (src) => {
+      resolved.set(src, await fetchAsDataUrl(src));
+    }),
+  );
+
+  const rewrite = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return;
+    const record = node as { type?: string; attrs?: Record<string, unknown>; content?: unknown[] };
+    if (record.type === 'image' && record.attrs && typeof record.attrs.src === 'string') {
+      const replacement = resolved.get(record.attrs.src);
+      if (replacement) record.attrs.src = replacement;
+    }
+    if (Array.isArray(record.content)) record.content.forEach(rewrite);
+  };
+
+  docs.forEach((doc) => rewrite(doc));
+
+  return {
+    ...book,
+    sections: book.sections.map((sec) => {
+      const doc = docs.get(sec.id);
+      return doc ? { ...sec, content: JSON.stringify(doc) } : sec;
+    }),
+  };
+}
+
 async function buildEPUB(book: Book): Promise<Blob> {
+  book = await inlineRemoteImages(book);
   const files: { name: string; content: string | Uint8Array }[] = [];
 
   // mimetype MUST be first and uncompressed

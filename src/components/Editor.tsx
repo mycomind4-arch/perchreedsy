@@ -8,11 +8,15 @@ import TextAlign from '@tiptap/extension-text-align';
 import Highlight from '@tiptap/extension-highlight';
 import Typography from '@tiptap/extension-typography';
 import Underline from '@tiptap/extension-underline';
-import { ImagePlus, X } from 'lucide-react';
+import { History, ImagePlus, X } from 'lucide-react';
 import { useBookStore, countWords, extractTextFromJSON } from '../store/bookStore';
 import type { Template } from '../types';
 import { COVER_SECTION_ID } from '../types';
 import Toolbar from './Toolbar';
+import HistoryPanel from './HistoryPanel';
+import SaveIndicator from './SaveIndicator';
+import { pushSnapshot } from '../store/history';
+import { storeImage } from '../lib/images';
 import EpigraphEditor, { isEpigraphSection } from './EpigraphEditor';
 
 const AUTOSAVE_DELAY = 1000;
@@ -234,11 +238,12 @@ function CoverPane() {
 }
 
 function StatusBar({
-  wordCount, book, getTodayGoal,
+  wordCount, book, getTodayGoal, onOpenHistory,
 }: {
   wordCount: number;
   book: { dailyGoal: number; paragraphIndent: boolean; chapterNumbers?: boolean };
   getTodayGoal: () => { wordsWritten: number };
+  onOpenHistory?: () => void;
 }) {
   const { setParagraphIndent, setChapterNumbers } = useBookStore();
   const todayGoal = getTodayGoal();
@@ -270,8 +275,19 @@ function StatusBar({
           <span className="font-mono text-xs leading-none">#</span>
           <span>Ch. numbers</span>
         </button>
+        {onOpenHistory && (
+          <button
+            onClick={onOpenHistory}
+            title="Browse and restore earlier versions of this section"
+            className="flex items-center gap-1 px-2 py-0.5 rounded transition-colors hover:bg-stone-100 text-stone-400 hover:text-stone-600"
+          >
+            <History size={11} />
+            <span>History</span>
+          </button>
+        )}
       </div>
       <div className="flex items-center gap-3">
+        <SaveIndicator />
         {book.dailyGoal > 0 && (
           <div className="flex items-center gap-2">
             <span>Today: {todayGoal.wordsWritten.toLocaleString()} / {book.dailyGoal.toLocaleString()}</span>
@@ -290,7 +306,12 @@ function StatusBar({
 export default function EditorPane() {
   const { book, activeSectionId, updateSectionContent, updateDailyProgress, getTodayGoal } = useBookStore();
   const [showImageModal, setShowImageModal] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The pending edit lives in a ref so a section switch can flush it instead of
+  // discarding it (previously anything typed in the last second was lost).
+  const pendingSaveRef = useRef<{ sectionId: string; content: string } | null>(null);
+  const prevSectionIdRef = useRef<string | null>(null);
 
   const activeSection = book.sections.find((s) => s.id === activeSectionId) ?? book.sections[0];
 
@@ -305,9 +326,30 @@ export default function EditorPane() {
   const updateDailyProgressRef = useRef(updateDailyProgress);
   updateDailyProgressRef.current = updateDailyProgress;
 
-  // Clear any pending autosave on unmount to avoid writing to a stale section.
+  const flushPendingSave = useCallback(() => {
+    if (autosaveTimer.current) {
+      clearTimeout(autosaveTimer.current);
+      autosaveTimer.current = null;
+    }
+    const pending = pendingSaveRef.current;
+    if (!pending) return;
+    pendingSaveRef.current = null;
+    updateSectionContentRef.current(pending.sectionId, pending.content);
+    const totalWords = computeTotalWords(bookSectionsRef.current, pending.sectionId, pending.content);
+    updateDailyProgressRef.current(totalWords);
+    void pushSnapshot(
+      pending.sectionId,
+      pending.content,
+      countWords(extractTextFromJSON(pending.content)),
+    );
+  }, []);
+
+  const flushPendingSaveRef = useRef(flushPendingSave);
+  flushPendingSaveRef.current = flushPendingSave;
+
+  // Flush rather than drop a pending edit when the editor unmounts.
   useEffect(() => {
-    return () => { if (autosaveTimer.current) clearTimeout(autosaveTimer.current); };
+    return () => { flushPendingSaveRef.current(); };
   }, []);
 
   const editor = useEditor({
@@ -328,18 +370,26 @@ export default function EditorPane() {
     onUpdate: ({ editor }) => {
       const section = activeSectionRef.current;
       if (!section) return;
-      const json = JSON.stringify(editor.getJSON());
+      pendingSaveRef.current = { sectionId: section.id, content: JSON.stringify(editor.getJSON()) };
       if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
       autosaveTimer.current = setTimeout(() => {
-        updateSectionContentRef.current(section.id, json);
-        const totalWords = computeTotalWords(bookSectionsRef.current, section.id, json);
-        updateDailyProgressRef.current(totalWords);
+        flushPendingSaveRef.current();
       }, AUTOSAVE_DELAY);
     },
   });
 
   useEffect(() => {
     if (!editor || !activeSection || isEpigraphSection(activeSection)) return;
+    const nextId = activeSection.id;
+    const prevId = prevSectionIdRef.current;
+
+    if (prevId && prevId !== nextId) {
+      // Persist the edit that is still inside the debounce window instead of
+      // discarding it, which is what used to lose the last second of typing.
+      flushPendingSaveRef.current();
+    }
+    prevSectionIdRef.current = nextId;
+
     const content = activeSection.content;
     try {
       editor.commands.setContent(JSON.parse(content));
@@ -376,9 +426,26 @@ export default function EditorPane() {
     };
   }, [editor]);
 
-  const handleInsertImage = useCallback((url: string, alt: string) => {
-    editor?.chain().focus().setImage({ src: url, alt }).run();
+  const handleInsertImage = useCallback(async (url: string, alt: string) => {
+    const src = await storeImage(url);
+    editor?.chain().focus().setImage({ src, alt }).run();
   }, [editor]);
+
+  const handleRestoreVersion = useCallback((content: string) => {
+    if (!editor || !activeSection) return;
+    // Keep the current text as a version so a restore can itself be undone.
+    flushPendingSaveRef.current();
+    const current = JSON.stringify(editor.getJSON());
+    void pushSnapshot(activeSection.id, current, countWords(extractTextFromJSON(current)));
+    try {
+      editor.commands.setContent(JSON.parse(content));
+    } catch {
+      editor.commands.setContent(content);
+    }
+    const restored = JSON.stringify(editor.getJSON());
+    updateSectionContentRef.current(activeSection.id, restored);
+    pendingSaveRef.current = null;
+  }, [editor, activeSection]);
 
   const handleSceneBreak = useCallback(() => {
     editor?.chain().focus().setHorizontalRule().run();
@@ -447,10 +514,24 @@ export default function EditorPane() {
         </div>
       </div>
 
-      <StatusBar wordCount={wordCount} book={book} getTodayGoal={getTodayGoal} />
+      <StatusBar
+        wordCount={wordCount}
+        book={book}
+        getTodayGoal={getTodayGoal}
+        onOpenHistory={() => setHistoryOpen(true)}
+      />
 
       {showImageModal && (
         <ImageModal onInsert={handleInsertImage} onClose={() => setShowImageModal(false)} />
+      )}
+
+      {historyOpen && activeSection && (
+        <HistoryPanel
+          sectionId={activeSection.id}
+          sectionTitle={activeSection.title}
+          onRestore={handleRestoreVersion}
+          onClose={() => setHistoryOpen(false)}
+        />
       )}
     </div>
   );

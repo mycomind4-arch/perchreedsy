@@ -51,6 +51,14 @@ try {
   }
   console.log('PASS text endpoint rejects GET');
 
+  const imageUploadValidation = await fetch(api + '/api/images', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}),
+  });
+  if (imageUploadValidation.status !== 400) {
+    throw new Error('Empty image upload should return HTTP 400, got ' + imageUploadValidation.status);
+  }
+  console.log('PASS image upload endpoint validation');
+
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   const pageErrors = [];
@@ -92,10 +100,13 @@ try {
       signal: AbortSignal.timeout(210000),
     });
     const data = await response.json();
-    if (!response.ok || !data.imageDataUrl || typeof data.prompt !== 'string') {
+    if (!response.ok || (!data.imageUrl && !data.imageDataUrl) || typeof data.prompt !== 'string') {
       throw new Error('Live Workers AI image test failed: ' + JSON.stringify(data).slice(0, 1000));
     }
-    console.log('PASS live Workers AI image generation (' + data.model + ', ' + data.steps + ' step, ' + Math.round(data.imageDataUrl.length / 1024) + 'KB base64)');
+    console.log(
+      'PASS live Workers AI image generation (' + data.model + ', ' + data.steps + ' step, ' +
+        (data.imageUrl ? 'stored at ' + data.imageUrl : 'inline base64') + ')',
+    );
   } else {
     console.log('SKIP live Workers AI image generation (AI_IMAGE_LIVE_TEST is not enabled)');
   }

@@ -22,10 +22,26 @@ export interface Env {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
+  IMAGES: {
+    put(
+      key: string,
+      value: ArrayBuffer | Uint8Array,
+      options?: { httpMetadata?: { contentType?: string; cacheControl?: string } },
+    ): Promise<unknown>;
+    get(key: string): Promise<{
+      body: ReadableStream;
+      httpEtag: string;
+      httpMetadata?: { contentType?: string };
+    } | null>;
+  };
   TEXT_MODEL?: string;
   IMAGE_MODEL?: string;
   IMAGE_STEPS?: string;
 }
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const IMAGE_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/;
+const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
@@ -41,6 +57,81 @@ function textModel(env: Env): string {
 
 function imageModel(env: Env): string {
   return env.IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
+}
+
+function base64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function extensionFor(contentType: string): string {
+  if (contentType.includes('png')) return 'png';
+  if (contentType.includes('webp')) return 'webp';
+  if (contentType.includes('gif')) return 'gif';
+  return 'jpg';
+}
+
+/** Stores an image in R2 and returns the public path the manuscript should reference. */
+async function putImage(
+  env: Env,
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<{ key: string; url: string }> {
+  const key = crypto.randomUUID() + '.' + extensionFor(contentType);
+  await env.IMAGES.put(key, bytes, {
+    httpMetadata: { contentType, cacheControl: IMMUTABLE },
+  });
+  return { key, url: '/api/images/' + key };
+}
+
+async function serveImage(request: Request, env: Env, key: string): Promise<Response> {
+  if (!IMAGE_KEY_PATTERN.test(key)) return fail('Not found.', 404);
+
+  const object = await env.IMAGES.get(key);
+  if (!object) return fail('Not found.', 404);
+
+  const etag = object.httpEtag;
+  if (etag && request.headers.get('if-none-match') === etag) {
+    return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': IMMUTABLE } });
+  }
+
+  return new Response(object.body, {
+    headers: {
+      'Content-Type': object.httpMetadata?.contentType || 'image/jpeg',
+      'Cache-Control': IMMUTABLE,
+      ...(etag ? { ETag: etag } : {}),
+    },
+  });
+}
+
+/** Accepts a data URL from the browser and stores the decoded image. */
+async function handleImageUpload(request: Request, env: Env): Promise<Response> {
+  let body: { dataUrl?: unknown };
+  try {
+    body = (await request.json()) as { dataUrl?: unknown };
+  } catch {
+    return fail('Expected a JSON body.', 400);
+  }
+
+  const dataUrl = typeof body?.dataUrl === 'string' ? body.dataUrl : '';
+  const match = dataUrl.match(/^data:(image\/[a-z+.-]+);base64,(.+)$/i);
+  if (!match) return fail('Expected a base64 image data URL.', 400);
+
+  const contentType = match[1].toLowerCase();
+  const base64 = match[2];
+  if (Math.ceil((base64.length * 3) / 4) > MAX_IMAGE_BYTES) {
+    return fail('Image is too large (8 MB limit).', 413);
+  }
+
+  try {
+    const stored = await putImage(env, base64ToBytes(base64), contentType);
+    return json({ key: stored.key, url: stored.url, bytes: Math.ceil((base64.length * 3) / 4) });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not store the image.';
+    return fail(message, 502);
+  }
 }
 
 /** flux-1-schnell is the only image model wired up: JSON in, base64 JPEG out. */
@@ -127,13 +218,28 @@ async function handleIllustrate(request: Request, env: Env): Promise<Response> {
     const finalPrompt = buildFinalImagePrompt(imagePrompt, style, bookTitle);
     const base64 = await generateImage(env, finalPrompt, steps);
 
-    return json({
-      prompt: imagePrompt,
-      imageDataUrl: 'data:image/jpeg;base64,' + base64,
-      provider: 'Workers AI',
-      model: imageModel(env),
-      steps,
-    });
+    // Persist to R2 so the manuscript only ever holds a short URL. If storage
+    // fails, fall back to inline base64 rather than losing the illustration.
+    try {
+      const stored = await putImage(env, base64ToBytes(base64), 'image/jpeg');
+      return json({
+        prompt: imagePrompt,
+        imageUrl: stored.url,
+        imageKey: stored.key,
+        provider: 'Workers AI',
+        model: imageModel(env),
+        steps,
+      });
+    } catch {
+      return json({
+        prompt: imagePrompt,
+        imageDataUrl: 'data:image/jpeg;base64,' + base64,
+        storage: 'inline',
+        provider: 'Workers AI',
+        model: imageModel(env),
+        steps,
+      });
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Workers AI image generation failed.';
     return fail(message, 502);
@@ -153,10 +259,23 @@ export default {
         ok: true,
         service: 'perchreedsy',
         provider: 'Workers AI',
+        storage: 'r2',
         textModel: textModel(env),
         imageModel: imageModel(env),
         imageSteps: clampSteps(env.IMAGE_STEPS ?? DEFAULT_IMAGE_STEPS),
       });
+    }
+
+    if (pathname.startsWith('/api/images/')) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return fail('Use GET for this endpoint.', 405);
+      }
+      return serveImage(request, env, pathname.slice('/api/images/'.length));
+    }
+
+    if (pathname === '/api/images') {
+      if (request.method !== 'POST') return fail('Use POST for this endpoint.', 405);
+      return handleImageUpload(request, env);
     }
 
     if (pathname === '/api/ai/text' || pathname === '/api/ai/illustrate') {

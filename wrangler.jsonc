@@ -12,6 +12,12 @@
   "ai": {
     "binding": "AI"
   },
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "perchreedsy-images"
+    }
+  ],
   "observability": {
     "enabled": true
   },

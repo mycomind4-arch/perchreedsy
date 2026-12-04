@@ -40,9 +40,37 @@ The default image model is `@cf/black-forest-labs/flux-1-schnell` at 1 step. A 1
 
 `flux-1-schnell` produces square images only and rejects `width`/`height`. For portrait book illustrations and character-consistent edits, `@cf/black-forest-labs/flux-2-klein-4b` is cheaper per image (~105 neurons) and accepts dimensions, but it requires a `multipart/form-data` request instead of JSON, so `worker/index.ts` needs an extra branch before switching to it.
 
+## Saving and version history
+
+Every edit autosaves to IndexedDB one second after you stop typing. The status bar shows whether the manuscript is
+saved and how long ago, so you never have to guess.
+
+Switching sections flushes any pending edit first. Previously, text typed in the second before you clicked another
+chapter was discarded; that is fixed.
+
+Each autosave also records a version of that section. Open **History** in the status bar to browse the last 30
+versions with their timestamps and word counts, and restore any of them. Restoring keeps your current text as a
+version first, so a restore can be undone.
+
+Undo (Cmd/Ctrl+Z) works within the section you are editing. For anything older, use History.
+
+## Image storage
+
+Illustrations are generated, stored in the `perchreedsy-images` R2 bucket, and referenced from the manuscript by a
+short URL (`/api/images/<id>.jpg`). Only the URL is saved with your book, so a manuscript with thirty illustrations
+stays a few kilobytes instead of tens of megabytes.
+
+- `POST /api/images` accepts a base64 data URL and stores it (8 MB limit).
+- `GET /api/images/<key>` serves it with immutable caching and ETag support.
+- Images inserted with **Insert Image** are uploaded the same way instead of being embedded.
+
+EPUB export fetches each stored image and inlines it before building the archive, so exports stay self-contained.
+If object storage is ever unreachable, generation falls back to inline base64 rather than losing the image.
+
 ## Deploy to Cloudflare
 
-`wrangler.jsonc` deploys the built SPA as static assets and routes `/api/*` to the Worker, which uses the `AI` binding directly.
+`wrangler.jsonc` deploys the built SPA as static assets and routes `/api/*` to the Worker, which uses the `AI` and
+`IMAGES` bindings directly.
 
 ```bash
 npm run build
@@ -63,5 +91,5 @@ Reedsy Studio remains the canonical place to sign in and manage your Reedsy acco
 
 - Manuscripts are stored locally in the browser. Export backups regularly.
 - Workers AI usage is capped at 10,000 neurons per day on the free plan; beyond that requires the Workers Paid plan.
-- Illustrations are currently inserted as base64 data URLs, which live inside the IndexedDB manuscript. Moving them to R2 is the next step before long manuscripts.
+- Illustrations live in R2 and the manuscript stores only their URL. Cover art is still stored inline as base64.
 - The included DiveJump Write source is MIT licensed; see `LICENSE`.
