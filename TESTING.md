@@ -32,9 +32,12 @@ In terminal 2, from the project root:
 
 ```bash
 PERCHANCE_LIVE_TEST=true npm test
+
+# Once text generation works, also test the illustration flow:
+PERCHANCE_LIVE_TEST=true PERCHANCE_IMAGE_LIVE_TEST=true npm test
 ```
 
-The test sends one real short text-generation request. The worker opens a visible browser for the user to complete any verification; it does not solve CAPTCHAs automatically.
+The text-only test sends one real short text-generation request. Enabling the image flag adds a real illustration request; that flow first generates an image prompt with Perchance text and then requests an image. The worker opens a visible browser for the user to complete any verification; it does not solve CAPTCHAs automatically. Allow several minutes for manual verification and generation.
 
 ## Image generation
 
