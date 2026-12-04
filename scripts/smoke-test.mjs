@@ -54,6 +54,27 @@ try {
   await page.getByPlaceholder(/Describe the scene/i).waitFor();
   if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join('; '));
   console.log('PASS browser app loads and Perchance writing panel opens');
+  await page.getByText('Chapter 1', { exact: true }).first().click();
+  await page.locator('.prose-editor').waitFor();
+  await page.locator('.prose-editor').click();
+  await page.route('**/api/perchance/text', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ text: 'First generated paragraph.\\n\\nSecond generated paragraph.\\n\\nThird generated paragraph.' }),
+  }));
+  await page.getByRole('checkbox', { name: /Automatically generate a matching illustration/i }).uncheck();
+  await page.getByPlaceholder(/Describe the scene/i).fill('Write a short scene in three paragraphs.');
+  await page.getByRole('button', { name: 'Generate draft' }).click();
+  await page.getByText('First generated paragraph.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: /Insert at saved cursor/i }).click();
+  for (const paragraph of ['First generated paragraph.', 'Second generated paragraph.', 'Third generated paragraph.']) {
+    await page.locator('.prose-editor p').filter({ hasText: paragraph }).waitFor();
+  }
+  const manuscriptText = await page.locator('.prose-editor').innerText();
+  if (!['First generated paragraph.', 'Second generated paragraph.', 'Third generated paragraph.'].every(text => manuscriptText.includes(text))) {
+    throw new Error('Generated paragraphs were not inserted into the manuscript.');
+  }
+  console.log('PASS mocked Perchance draft inserts as separate manuscript paragraphs');
 
   if (process.env.PERCHANCE_LIVE_TEST === 'true') {
     const response = await fetch(api + '/api/perchance/text', {
