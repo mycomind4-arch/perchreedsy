@@ -112,26 +112,27 @@ export default function LibraryModal() {
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
     setImportError(null);
     setImportSuccess(null);
     try {
-      const extension = file.name.split('.').pop()?.toLowerCase();
-      const result = extension === 'docx'
-        ? await importDocxFile(file)
-        : ['txt', 'md', 'markdown'].includes(extension ?? '')
-          ? await importManuscriptFile(file)
-          : await importFromFile(file);
-      if (Array.isArray(result)) {
-        importBooks(result);
-        setImportSuccess(`Imported ${result.length} book${result.length !== 1 ? 's' : ''} from library.`);
-      } else {
-        importBook(result);
-        setImportSuccess(`Imported "${result.title}".`);
+      const imported: Book[] = [];
+      for (const file of files) {
+        const extension = file.name.split('.').pop()?.toLowerCase();
+        const result = extension === 'docx'
+          ? await importDocxFile(file)
+          : ['txt', 'md', 'markdown'].includes(extension ?? '')
+            ? await importManuscriptFile(file)
+            : await importFromFile(file);
+        if (Array.isArray(result)) imported.push(...result);
+        else imported.push(result);
       }
-    } catch {
-      setImportError('Could not read file. Use .djbook/.djlib backups or .docx/.txt/.md manuscripts.');
+      if (imported.length === 1) importBook(imported[0]);
+      else if (imported.length > 1) importBooks(imported);
+      setImportSuccess(`Imported ${imported.length} book${imported.length === 1 ? '' : 's'}.`);
+    } catch (cause) {
+      setImportError(cause instanceof Error ? cause.message : 'Could not read one or more files. Use .djbook/.djlib backups or .docx/.txt/.md manuscripts.');
     }
     e.target.value = '';
   };
@@ -209,7 +210,7 @@ export default function LibraryModal() {
         <input
           ref={fileRef}
           type="file"
-          accept=".djbook,.djlib,.json,.docx,.txt,.md,.markdown"
+          accept=".djbook,.djlib,.json,.docx,.txt,.md,.markdown"\n          multiple
           onChange={handleImport}
           className="hidden"
         />
