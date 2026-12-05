@@ -418,11 +418,39 @@ export default function EditorPane() {
       if (!src) return;
       editor.chain().focus().setImage({ src, alt: custom.detail.alt || 'Book illustration' }).run();
     };
+    const handleGeneratedImageAtAnchor = (event: Event) => {
+      const custom = event as CustomEvent<{
+        src: string;
+        alt?: string;
+        anchorQuote: string;
+        onResult?: (inserted: boolean) => void;
+      }>;
+      const { src, anchorQuote, alt, onResult } = custom.detail ?? {};
+      if (!src || !anchorQuote) { onResult?.(false); return; }
+      let insertionPosition: number | null = null;
+      editor.state.doc.descendants((node, position) => {
+        if (node.isTextblock && node.textContent.includes(anchorQuote)) {
+          insertionPosition = position + node.nodeSize;
+          return false;
+        }
+        return true;
+      });
+      if (insertionPosition === null) { onResult?.(false); return; }
+      try {
+        const inserted = editor.chain().focus().setTextSelection(insertionPosition).setImage({
+          src,
+          alt: alt || 'Book illustration',
+        }).run();
+        onResult?.(inserted);
+      } catch {
+        onResult?.(false);
+      }
+    };
     window.addEventListener('perchreedsy:insert-text', handleGeneratedText);
-    window.addEventListener('perchreedsy:insert-image', handleGeneratedImage);
+    window.addEventListener('perchreedsy:insert-image', handleGeneratedImage);\n    window.addEventListener('perchreedsy:insert-image-at-anchor', handleGeneratedImageAtAnchor);
     return () => {
       window.removeEventListener('perchreedsy:insert-text', handleGeneratedText);
-      window.removeEventListener('perchreedsy:insert-image', handleGeneratedImage);
+      window.removeEventListener('perchreedsy:insert-image', handleGeneratedImage);\n      window.removeEventListener('perchreedsy:insert-image-at-anchor', handleGeneratedImageAtAnchor);
     };
   }, [editor]);
 
