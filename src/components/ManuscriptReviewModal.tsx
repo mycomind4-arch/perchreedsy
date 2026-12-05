@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { AlertTriangle, CheckCircle2, FileSearch, Image, X } from 'lucide-react';
 import { useBookStore } from '../store/bookStore';
 import { analyzeManuscript } from '../lib/manuscript-analysis';
+import EditorialReviewPanel from './EditorialReviewPanel';
 
 interface Props {
   onClose: () => void;
@@ -89,6 +90,8 @@ export default function ManuscriptReviewModal({ onClose }: Props) {
               </ul>
             )}
           </section>
+
+          <EditorialReviewPanel />
 
           <p className="text-[11px] text-stone-400 border-t border-stone-100 pt-3">
             These are deterministic preliminary checks, not an AI editorial verdict or a publishing-readiness certification. Proofreading, developmental review, continuity analysis, and final production preflight are marked not run until those workflows are completed.
