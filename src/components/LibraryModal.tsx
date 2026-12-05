@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { X, Plus, Trash2, BookOpen, Clock, Hash, Download } from 'lucide-react';
 import { useBookStore, countWords, extractTextFromJSON } from '../store/bookStore';
 import { importFromFile } from '../utils/export/json';
+import { importManuscriptFile } from '../lib/manuscript-import';
 import type { Book } from '../types';
 
 function bookWordCount(book: Book): number {
@@ -115,7 +116,10 @@ export default function LibraryModal() {
     setImportError(null);
     setImportSuccess(null);
     try {
-      const result = await importFromFile(file);
+      const extension = file.name.split('.').pop()?.toLowerCase();
+      const result = ['txt', 'md', 'markdown'].includes(extension ?? '')
+        ? await importManuscriptFile(file)
+        : await importFromFile(file);
       if (Array.isArray(result)) {
         importBooks(result);
         setImportSuccess(`Imported ${result.length} book${result.length !== 1 ? 's' : ''} from library.`);
@@ -124,7 +128,7 @@ export default function LibraryModal() {
         setImportSuccess(`Imported "${result.title}".`);
       }
     } catch {
-      setImportError('Could not read file. Make sure it is a valid .djbook or .djlib file.');
+      setImportError('Could not read file. Use .djbook/.djlib backups or .txt/.md manuscripts.');
     }
     e.target.value = '';
   };
@@ -148,7 +152,7 @@ export default function LibraryModal() {
             <button
               onClick={() => fileRef.current?.click()}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-dj-prussian border border-dj-prussian/30 bg-dj-prussian/5 rounded-lg hover:bg-dj-prussian/10 transition-colors"
-              title="Import .djbook or .djlib file"
+              title="Import a book backup or text/Markdown manuscript"
             >
               <Download size={13} />
               Import
@@ -202,7 +206,7 @@ export default function LibraryModal() {
         <input
           ref={fileRef}
           type="file"
-          accept=".djbook,.djlib,.json"
+          accept=".djbook,.djlib,.json,.txt,.md,.markdown"
           onChange={handleImport}
           className="hidden"
         />
