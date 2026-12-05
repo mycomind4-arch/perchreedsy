@@ -55,16 +55,16 @@ function sectionText(section: Section): string {
 }
 
 function words(text: string): string[] {
-  return text.match(/[\\p{L}\\p{N}’'-]+/gu) ?? [];
+  return text.match(/[\p{L}\p{N}’'-]+/gu) ?? [];
 }
 
 function splitParagraphs(section: Section): string[] {
   try {
     const parsed = JSON.parse(section.content) as { content?: unknown[] };
-    if (!Array.isArray(parsed.content)) return sectionText(section).split(/\\n{2,}/).filter(Boolean);
+    if (!Array.isArray(parsed.content)) return sectionText(section).split(/\n{2,}/).filter(Boolean);
     return parsed.content.map((node) => collectText(node).trim()).filter(Boolean);
   } catch {
-    return section.content.split(/\\n{2,}/).map((part) => part.trim()).filter(Boolean);
+    return section.content.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean);
   }
 }
 
@@ -177,7 +177,7 @@ export function buildEditorialPrompt(input: {
     input.authorGuidance ? 'AUTHOR GUIDANCE: ' + input.authorGuidance : '',
     'MANUSCRIPT TEXT (this section only):',
     input.sectionText,
-  ].filter(Boolean).join('\\n\\n');
+  ].filter(Boolean).join('\n\n');
 }
 
 export function buildIllustrationPlanPrompt(bookTitle: string, sectionTitle: string, sectionText: string, visualStyle: string): string {
@@ -191,5 +191,5 @@ export function buildIllustrationPlanPrompt(bookTitle: string, sectionTitle: str
     'STYLE: ' + visualStyle,
     'PASSAGE:',
     sectionText,
-  ].join('\\n\\n');
+  ].join('\n\n');
 }
