@@ -51,15 +51,7 @@ try {
   }
   console.log('PASS text endpoint rejects GET');
 
-  const imageUploadValidation = await fetch(api + '/api/images', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}),
-  });
-  if (imageUploadValidation.status !== 400) {
-    throw new Error('Empty image upload should return HTTP 400, got ' + imageUploadValidation.status);
-  }
-  console.log('PASS image upload endpoint validation');
-
-  browser = await chromium.launch({ headless: true });
+  // The local Express development server does not expose the production Worker image-storage route.\n  browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -69,6 +61,16 @@ try {
   await page.getByPlaceholder(/Describe the scene/i).waitFor();
   if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join('; '));
   console.log('PASS browser app loads and writing panel opens');
+
+  await page.getByRole('button', { name: /Library/i }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'smoke-test-manuscript.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from('# Chapter One\\n\\nA first paragraph with enough text to verify that the imported manuscript reaches the editor.\\n\\n## Chapter Two\\n\\nA second paragraph that should appear in a separate chapter section.'),
+  });
+  await page.getByText('Imported "smoke test manuscript".').waitFor();
+  await page.getByText('smoke test manuscript', { exact: true }).waitFor();
+  console.log('PASS Markdown manuscript import creates a separate library book');
 
   await page.getByRole('button', { name: /Library/i }).click();
   await page.locator('input[type="file"]').setInputFiles({
