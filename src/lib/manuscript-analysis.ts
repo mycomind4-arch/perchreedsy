@@ -157,6 +157,7 @@ export function buildEditorialPrompt(input: {
   sectionTitle: string;
   sectionText: string;
   authorGuidance?: string;
+  bookContext?: string;
 }): string {
   const instructions: Record<EditorialPass, string> = {
     proofread: 'Correct spelling, grammar, punctuation, and obvious typographical errors. Preserve wording and voice wherever possible.',
@@ -175,6 +176,7 @@ export function buildEditorialPrompt(input: {
     'BOOK: ' + input.bookTitle,
     'SECTION: ' + input.sectionTitle,
     input.authorGuidance ? 'AUTHOR GUIDANCE: ' + input.authorGuidance : '',
+    input.bookContext ? 'BOOK BIBLE CONTEXT (treat inferred details as uncertain): ' + input.bookContext : '',
     'MANUSCRIPT TEXT (this section only):',
     input.sectionText,
   ].filter(Boolean).join('\n\n');
