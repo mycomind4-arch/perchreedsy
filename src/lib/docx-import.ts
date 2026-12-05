@@ -5,14 +5,14 @@ function id(): string {
 }
 
 function titleFromFilename(name: string): string {
-  return name.replace(/\\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Imported manuscript';
+  return name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Imported manuscript';
 }
 
 type Mark = { type: string; attrs?: Record<string, string> };
 type EditorNode = { type: string; text?: string; attrs?: Record<string, unknown>; marks?: Mark[]; content?: EditorNode[] };
 
 function textContent(element: Element): string {
-  return (element.textContent ?? '').replace(/\\s+/g, ' ').trim();
+  return (element.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
 function inlineNodes(node: Node, marks: Mark[] = []): EditorNode[] {
