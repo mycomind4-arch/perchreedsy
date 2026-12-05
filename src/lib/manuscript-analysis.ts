@@ -102,7 +102,7 @@ export function analyzeManuscript(book: Book): ManuscriptAnalysis {
         message: 'Short chapter or fragment — confirm whether this is intentional.',
       });
     }
-    const placeholder = text.match(/\\b(TODO|FIXME|TK|TBD|INSERT HERE|[Ff]ill in later)\\b/);
+    const placeholder = text.match(/\b(TODO|FIXME|TK|TBD|INSERT HERE|[Ff]ill in later)\b/);
     if (placeholder) {
       diagnostics.push({
         id: section.id + ':placeholder',
@@ -117,7 +117,7 @@ export function analyzeManuscript(book: Book): ManuscriptAnalysis {
     const paragraphs = splitParagraphs(section);
     paragraphs.forEach((paragraph, index) => {
       // These are review candidates, not automatic decisions that an image is required.
-      const visualCue = /\\b(suddenly|for the first time|stood before|looked out over|towered above|the room was|the landscape|the city|the battlefield|the creature|the ship)\\b/i.test(paragraph);
+      const visualCue = /\b(suddenly|for the first time|stood before|looked out over|towered above|the room was|the landscape|the city|the battlefield|the creature|the ship)\b/i.test(paragraph);
       if (paragraph.length >= 180 && visualCue) {
         illustrationCandidates.push({
           id: section.id + ':p' + index,
