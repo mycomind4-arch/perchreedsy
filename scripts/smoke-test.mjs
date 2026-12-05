@@ -51,7 +51,8 @@ try {
   }
   console.log('PASS text endpoint rejects GET');
 
-  // The local Express development server does not expose the production Worker image-storage route.\n  browser = await chromium.launch({ headless: true });
+  // The local Express development server does not expose the production Worker image-storage route.
+  browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
