@@ -1,4 +1,3 @@
-import * as mammoth from 'mammoth';
 import type { Book, Section } from '../types';
 
 function id(): string {
@@ -128,6 +127,7 @@ function createSections(html: string, fallbackTitle: string): Section[] {
 export async function importDocxFile(file: File): Promise<Book> {
   if (file.size > 50 * 1024 * 1024) throw new Error('DOCX files must be smaller than 50 MB.');
   const fallbackTitle = titleFromFilename(file.name);
+  const mammoth = await import('mammoth');
   const result = await mammoth.convertToHtml(
     { arrayBuffer: await file.arrayBuffer() },
     {
