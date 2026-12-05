@@ -73,6 +73,12 @@ try {
   await page.getByText('smoke test manuscript', { exact: true }).waitFor();
   console.log('PASS Markdown manuscript import creates a separate library book');
 
+  await page.getByRole('button', { name: /Close library/i }).click();
+  await page.getByRole('button', { name: /^Review$/i }).click();
+  await page.getByRole('heading', { name: /Manuscript review/i }).waitFor();
+  await page.getByText('Chapter One', { exact: true }).waitFor();
+  console.log('PASS manuscript review dashboard opens for imported book');
+
   if (liveText) {
     const response = await fetch(api + '/api/ai/text', {
       method: 'POST',
