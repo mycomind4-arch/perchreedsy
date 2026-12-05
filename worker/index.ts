@@ -149,7 +149,7 @@ async function generateImage(env: Env, prompt: string, steps: number): Promise<s
 }
 
 async function handleText(request: Request, env: Env): Promise<Response> {
-  let body: { prompt?: unknown };
+  let body: { prompt?: unknown; includeImagePrompt?: unknown };
   try {
     body = (await request.json()) as { prompt?: unknown };
   } catch {
@@ -166,7 +166,7 @@ async function handleText(request: Request, env: Env): Promise<Response> {
     const raw = await env.AI.run(textModel(env), {
       messages: [
         { role: 'system', content: TEXT_SYSTEM_PROMPT },
-        { role: 'user', content: withImagePromptInstruction(prompt) },
+        { role: 'user', content: body.includeImagePrompt === false ? prompt : withImagePromptInstruction(prompt) },
       ],
       max_tokens: 1400,
     });
