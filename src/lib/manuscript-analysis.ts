@@ -193,3 +193,26 @@ export function buildIllustrationPlanPrompt(bookTitle: string, sectionTitle: str
     sectionText,
   ].join('\n\n');
 }
+
+
+export function buildBookBiblePrompt(
+  bookTitle: string,
+  sectionTitle: string,
+  sectionText: string,
+  chunkLabel: string,
+): string {
+  return [
+    'Extract a continuity reference from this author-owned manuscript passage. Do not rewrite it.',
+    'Return valid JSON only with keys: summary, characters, locations, timeline, styleGuide, openQuestions.',
+    'characters: array of {name, description, certainty}; locations: array of {name, description, certainty}; certainty must be explicit or inferred.',
+    'timeline: array of {event, evidence}. Evidence must be a short exact quotation from this passage.',
+    'styleGuide: array of observable voice, tense, point-of-view, formatting, and recurring style facts.',
+    'openQuestions: array of uncertainties or contradictions that need author review.',
+    'Do not invent facts. If a detail is implied rather than directly stated, mark it inferred. Return empty arrays when there is no evidence.',
+    'BOOK: ' + bookTitle,
+    'SECTION: ' + sectionTitle,
+    'PASSAGE CHUNK: ' + chunkLabel,
+    'PASSAGE:',
+    sectionText,
+  ].join('\n\n');
+}
