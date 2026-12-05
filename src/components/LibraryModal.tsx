@@ -159,7 +159,7 @@ export default function LibraryModal() {
               title="Import a book backup or text/Markdown manuscript"
             >
               <Download size={13} />
-              Import
+              Import files
             </button>
             <button
               onClick={createBook}
