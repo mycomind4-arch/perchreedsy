@@ -2,6 +2,8 @@ import { useState, useRef } from 'react';
 import { X, Plus, Trash2, BookOpen, Clock, Hash, Download } from 'lucide-react';
 import { useBookStore, countWords, extractTextFromJSON } from '../store/bookStore';
 import { importFromFile } from '../utils/export/json';
+import { importManuscriptFile } from '../lib/manuscript-import';
+import { importDocxFile } from '../lib/docx-import';
 import type { Book } from '../types';
 
 function bookWordCount(book: Book): number {
@@ -110,21 +112,27 @@ export default function LibraryModal() {
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
     setImportError(null);
     setImportSuccess(null);
     try {
-      const result = await importFromFile(file);
-      if (Array.isArray(result)) {
-        importBooks(result);
-        setImportSuccess(`Imported ${result.length} book${result.length !== 1 ? 's' : ''} from library.`);
-      } else {
-        importBook(result);
-        setImportSuccess(`Imported "${result.title}".`);
+      const imported: Book[] = [];
+      for (const file of files) {
+        const extension = file.name.split('.').pop()?.toLowerCase();
+        const result = extension === 'docx'
+          ? await importDocxFile(file)
+          : ['txt', 'md', 'markdown'].includes(extension ?? '')
+            ? await importManuscriptFile(file)
+            : await importFromFile(file);
+        if (Array.isArray(result)) imported.push(...result);
+        else imported.push(result);
       }
-    } catch {
-      setImportError('Could not read file. Make sure it is a valid .djbook or .djlib file.');
+      if (imported.length === 1) importBook(imported[0]);
+      else if (imported.length > 1) importBooks(imported);
+      setImportSuccess(`Imported ${imported.length} book${imported.length === 1 ? '' : 's'}.`);
+    } catch (cause) {
+      setImportError(cause instanceof Error ? cause.message : 'Could not read one or more files. Use .djbook/.djlib backups or .docx/.txt/.md manuscripts.');
     }
     e.target.value = '';
   };
@@ -148,10 +156,10 @@ export default function LibraryModal() {
             <button
               onClick={() => fileRef.current?.click()}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-dj-prussian border border-dj-prussian/30 bg-dj-prussian/5 rounded-lg hover:bg-dj-prussian/10 transition-colors"
-              title="Import .djbook or .djlib file"
+              title="Import a book backup or text/Markdown manuscript"
             >
               <Download size={13} />
-              Import
+              Import files
             </button>
             <button
               onClick={createBook}
@@ -162,6 +170,7 @@ export default function LibraryModal() {
             </button>
             <button
               onClick={closeLibrary}
+              aria-label="Close library"
               className="p-1.5 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-lg transition-colors"
             >
               <X size={15} />
@@ -202,7 +211,8 @@ export default function LibraryModal() {
         <input
           ref={fileRef}
           type="file"
-          accept=".djbook,.djlib,.json"
+          accept=".djbook,.djlib,.json,.docx,.txt,.md,.markdown"
+          multiple
           onChange={handleImport}
           className="hidden"
         />

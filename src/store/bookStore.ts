@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
-import type { Book, Section, SectionType, Note, Template, DailyGoal } from '../types';
+import type { Book, BookBible, Section, SectionType, Note, Template, DailyGoal } from '../types';
 import { useSaveStatus } from './saveStatus';
 
 // Storage adapter backed by IndexedDB (via idb-keyval).
@@ -101,6 +101,7 @@ interface BookStore {
   // Book metadata
   setBookTitle: (title: string) => void;
   setBookAuthor: (author: string) => void;
+  setBookBible: (bookBible: BookBible) => void;
   setTemplate: (template: Template) => void;
   setCoverImage: (image: string | null) => void;
   setParagraphIndent: (indent: boolean) => void;
@@ -165,6 +166,9 @@ export const useBookStore = create<BookStore>()(
 
         setBookAuthor: (author) =>
           set((s) => applyBookMutation(s, (b) => ({ ...b, author, updatedAt: new Date().toISOString() }))),
+
+        setBookBible: (bookBible) =>
+          set((s) => applyBookMutation(s, (b) => ({ ...b, bookBible, updatedAt: new Date().toISOString() }))),
 
         setTemplate: (template) =>
           set((s) => applyBookMutation(s, (b) => ({ ...b, template, updatedAt: new Date().toISOString() }))),

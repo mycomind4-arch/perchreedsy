@@ -149,7 +149,7 @@ async function generateImage(env: Env, prompt: string, steps: number): Promise<s
 }
 
 async function handleText(request: Request, env: Env): Promise<Response> {
-  let body: { prompt?: unknown };
+  let body: { prompt?: unknown; includeImagePrompt?: unknown; maxTokens?: unknown };
   try {
     body = (await request.json()) as { prompt?: unknown };
   } catch {
@@ -162,13 +162,14 @@ async function handleText(request: Request, env: Env): Promise<Response> {
     return fail(`Prompt is too long (${MAX_PROMPT_LENGTH.toLocaleString('en-US')} character limit).`, 413);
   }
 
+  const maxTokens = typeof body.maxTokens === 'number' ? Math.min(4000, Math.max(200, Math.floor(body.maxTokens))) : 1400;
   try {
     const raw = await env.AI.run(textModel(env), {
       messages: [
         { role: 'system', content: TEXT_SYSTEM_PROMPT },
-        { role: 'user', content: withImagePromptInstruction(prompt) },
+        { role: 'user', content: body.includeImagePrompt === false ? prompt : withImagePromptInstruction(prompt) },
       ],
-      max_tokens: 1400,
+      max_tokens: maxTokens,
     });
     const parsed = parseStructured(extractText(raw));
     if (!parsed.text) return fail('The model returned an empty response. Try again.', 502);
