@@ -167,7 +167,7 @@ export default function BookBiblePanel() {
         <BookOpenCheck size={16} className="text-violet-600" />
         <h3 className="text-sm font-semibold text-stone-800">Book bible & continuity memory</h3>
       </div>
-      <p className="text-xs text-stone-500">Build a reference from the manuscript's own chapters: character and place details, event evidence, section summaries, and style observations. This becomes context for later continuity reviews.</p>
+      <p className="text-xs text-stone-500">Build a reference from the manuscript's own chapters: character and place details, event evidence, section summaries, and style observations. This is an AI-generated draft reference, not unquestionable canon. Verify the facts before relying on it; inferred details are labeled. It becomes context for later continuity reviews.</p>
       <div className="flex items-center justify-between gap-3">
         <span className="text-[11px] text-stone-400">{bible ? 'Last built ' + new Date(bible.updatedAt).toLocaleString() : 'Not built yet'}</span>
         <button onClick={buildBible} disabled={running} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-dj-prussian text-white text-xs font-medium disabled:opacity-50">
