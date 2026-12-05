@@ -97,6 +97,9 @@ export default function EditorialReviewPanel() {
         bookTitle: book.title,
         sectionTitle: section.title,
         sectionText: manuscriptText,
+        bookContext: (pass === 'continuity' || pass === 'developmental') && book.bookBible
+          ? JSON.stringify(book.bookBible).slice(0, 5000)
+          : undefined,
       });
       const response = await fetch('/api/ai/text', {
         method: 'POST',
