@@ -170,6 +170,7 @@ export default function LibraryModal() {
             </button>
             <button
               onClick={closeLibrary}
+              aria-label="Close library"
               className="p-1.5 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-lg transition-colors"
             >
               <X size={15} />
