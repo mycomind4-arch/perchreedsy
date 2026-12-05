@@ -447,10 +447,12 @@ export default function EditorPane() {
       }
     };
     window.addEventListener('perchreedsy:insert-text', handleGeneratedText);
-    window.addEventListener('perchreedsy:insert-image', handleGeneratedImage);\n    window.addEventListener('perchreedsy:insert-image-at-anchor', handleGeneratedImageAtAnchor);
+    window.addEventListener('perchreedsy:insert-image', handleGeneratedImage);
+    window.addEventListener('perchreedsy:insert-image-at-anchor', handleGeneratedImageAtAnchor);
     return () => {
       window.removeEventListener('perchreedsy:insert-text', handleGeneratedText);
-      window.removeEventListener('perchreedsy:insert-image', handleGeneratedImage);\n      window.removeEventListener('perchreedsy:insert-image-at-anchor', handleGeneratedImageAtAnchor);
+      window.removeEventListener('perchreedsy:insert-image', handleGeneratedImage);
+      window.removeEventListener('perchreedsy:insert-image-at-anchor', handleGeneratedImageAtAnchor);
     };
   }, [editor]);
 
