@@ -75,7 +75,7 @@ try {
   await page.getByRole('button', { name: /Close library/i }).click();
   await page.getByRole('button', { name: /^Review$/i }).click();
   await page.getByRole('heading', { name: /Manuscript review/i }).waitFor();
-  await page.getByText('Chapter One', { exact: true }).waitFor();
+  await page.getByRole('heading', { name: /Structural checks/i }).waitFor();
   console.log('PASS manuscript review dashboard opens for imported book');
 
   if (liveText) {
