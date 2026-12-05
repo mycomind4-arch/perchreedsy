@@ -210,7 +210,8 @@ export default function LibraryModal() {
         <input
           ref={fileRef}
           type="file"
-          accept=".djbook,.djlib,.json,.docx,.txt,.md,.markdown"\n          multiple
+          accept=".djbook,.djlib,.json,.docx,.txt,.md,.markdown"
+          multiple
           onChange={handleImport}
           className="hidden"
         />
