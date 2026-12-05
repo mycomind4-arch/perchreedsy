@@ -76,6 +76,7 @@ try {
   await page.getByRole('button', { name: /^Review$/i }).click();
   await page.getByRole('heading', { name: /Manuscript review/i }).waitFor();
   await page.getByRole('heading', { name: /Structural checks/i }).waitFor();
+  await page.getByRole('heading', { name: /Book bible & continuity memory/i }).waitFor();
   console.log('PASS manuscript review dashboard opens for imported book');
 
   if (liveText) {
