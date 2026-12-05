@@ -5,7 +5,8 @@ import {
   Upload,
   Palette,
   LayoutGrid,
-  Sparkles,\n  FileSearch,
+  Sparkles,
+  FileSearch,
 } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import EditorPane from './components/Editor';
@@ -15,7 +16,8 @@ import ExportModal from './components/ExportModal';
 import TemplateModal from './components/TemplateModal';
 import LibraryModal from './components/LibraryModal';
 import { useBookStore } from './store/bookStore';
-import WritingAssistant from './components/WritingAssistant';\nimport ManuscriptReviewModal from './components/ManuscriptReviewModal';
+import WritingAssistant from './components/WritingAssistant';
+import ManuscriptReviewModal from './components/ManuscriptReviewModal';
 import './styles/editor.css';
 
 function TopBar({ onToggleAI, aiOpen, onOpenReview }: { onToggleAI: () => void; aiOpen: boolean; onOpenReview: () => void }) {
@@ -136,7 +138,8 @@ function TopBar({ onToggleAI, aiOpen, onOpenReview }: { onToggleAI: () => void; 
 }
 
 export default function App() {
-  const [aiOpen, setAiOpen] = useState(false);\n  const [reviewOpen, setReviewOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const {
     book,
     activeSectionId,
@@ -167,7 +170,8 @@ export default function App() {
       </div>
       {showExportModal && <ExportModal />}
       {showTemplateModal && <TemplateModal />}
-      {showLibrary && <LibraryModal />}\n      {reviewOpen && <ManuscriptReviewModal onClose={() => setReviewOpen(false)} />}
+      {showLibrary && <LibraryModal />}
+      {reviewOpen && <ManuscriptReviewModal onClose={() => setReviewOpen(false)} />}
     </div>
   );
 }
