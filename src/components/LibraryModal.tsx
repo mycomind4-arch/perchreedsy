@@ -3,6 +3,7 @@ import { X, Plus, Trash2, BookOpen, Clock, Hash, Download } from 'lucide-react';
 import { useBookStore, countWords, extractTextFromJSON } from '../store/bookStore';
 import { importFromFile } from '../utils/export/json';
 import { importManuscriptFile } from '../lib/manuscript-import';
+import { importDocxFile } from '../lib/docx-import';
 import type { Book } from '../types';
 
 function bookWordCount(book: Book): number {
@@ -117,9 +118,11 @@ export default function LibraryModal() {
     setImportSuccess(null);
     try {
       const extension = file.name.split('.').pop()?.toLowerCase();
-      const result = ['txt', 'md', 'markdown'].includes(extension ?? '')
-        ? await importManuscriptFile(file)
-        : await importFromFile(file);
+      const result = extension === 'docx'
+        ? await importDocxFile(file)
+        : ['txt', 'md', 'markdown'].includes(extension ?? '')
+          ? await importManuscriptFile(file)
+          : await importFromFile(file);
       if (Array.isArray(result)) {
         importBooks(result);
         setImportSuccess(`Imported ${result.length} book${result.length !== 1 ? 's' : ''} from library.`);
@@ -128,7 +131,7 @@ export default function LibraryModal() {
         setImportSuccess(`Imported "${result.title}".`);
       }
     } catch {
-      setImportError('Could not read file. Use .djbook/.djlib backups or .txt/.md manuscripts.');
+      setImportError('Could not read file. Use .djbook/.djlib backups or .docx/.txt/.md manuscripts.');
     }
     e.target.value = '';
   };
@@ -206,7 +209,7 @@ export default function LibraryModal() {
         <input
           ref={fileRef}
           type="file"
-          accept=".djbook,.djlib,.json,.txt,.md,.markdown"
+          accept=".djbook,.djlib,.json,.docx,.txt,.md,.markdown"
           onChange={handleImport}
           className="hidden"
         />
