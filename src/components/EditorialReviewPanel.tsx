@@ -101,7 +101,7 @@ export default function EditorialReviewPanel() {
       const response = await fetch('/api/ai/text', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, includeImagePrompt: false }),
+        body: JSON.stringify({ prompt, includeImagePrompt: false, maxTokens: 3000 }),
       });
       const data = await response.json() as { text?: string; error?: string };
       if (!response.ok || !data.text) throw new Error(data.error || 'The editorial service did not return a result.');
