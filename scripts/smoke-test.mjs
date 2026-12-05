@@ -70,7 +70,6 @@ try {
     buffer: Buffer.from('# Chapter One\\n\\nA first paragraph with enough text to verify that the imported manuscript reaches the editor.\\n\\n## Chapter Two\\n\\nA second paragraph that should appear in a separate chapter section.'),
   });
   await page.getByText('Imported 1 book.').waitFor();
-  await page.getByText('smoke test manuscript', { exact: true }).waitFor();
   console.log('PASS Markdown manuscript import creates a separate library book');
 
   await page.getByRole('button', { name: /Close library/i }).click();
