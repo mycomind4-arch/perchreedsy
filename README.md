@@ -5,7 +5,7 @@ PerchReedsy is a local-first illustrated book studio based on the MIT-licensed D
 ## Included editor foundation
 
 - Rich-text chapter and section editor (Tiptap)
-- Import plain-text (.txt) and Markdown (.md) manuscripts into separate local projects
+- Import DOCX (.docx), plain-text (.txt), and Markdown (.md) manuscripts into separate local projects
 - Front matter, chapters, and back matter
 - Multiple books with local IndexedDB persistence
 - Writing goals, notes, cover art, and manuscript templates
@@ -84,7 +84,7 @@ For local development the Vite dev server proxies `/api` to the Express service 
 
 `server/index.ts` still contains the original unofficial Perchance text bridge and `image_worker/` still contains the Python image worker. Both rely on browser automation and only work from a residential IP: Perchance's verification endpoint returns a Turnstile challenge to any datacenter IP, including Cloudflare. They are kept for local experimentation and are not used by the deployed Worker, which answers those routes with HTTP 410.
 
-## Importing manuscripts\n\nOpen **Library → Import** and select a .txt or .md manuscript. Markdown headings and explicit Chapter/Part/Prologue/Epilogue headings become separate sections; paragraph order and text are preserved. The original file is never modified. Existing .djbook/.djlib backups continue to import as before. DOCX and EPUB adapters are the next import milestone.\n\n## Reedsy Studio workflow
+## Importing manuscripts\n\nOpen **Library → Import** and select a .docx, .txt, or .md manuscript. DOCX import uses Mammoth to retain semantic headings, paragraphs, basic inline formatting, lists, links, and embedded images; exact Word page layout and floating text boxes are not reproduced. Markdown headings and explicit Chapter/Part/Prologue/Epilogue headings become separate sections; paragraph order and text are preserved. The original file is never modified. Existing .djbook/.djlib backups continue to import as before. EPUB import is the next import milestone.\n\n## Reedsy Studio workflow
 
 Reedsy Studio remains the canonical place to sign in and manage your Reedsy account. PerchReedsy does not collect Reedsy credentials or automate account login. The current editor foundation supports its own project backup format plus EPUB/PDF export. DOCX/ODT import-export is a planned bridge milestone so manuscripts can move between Reedsy Studio and PerchReedsy more conveniently.
 
