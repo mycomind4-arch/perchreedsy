@@ -244,7 +244,7 @@ app.post('/api/ai/text', async (req, res) => {
     const raw = await runWorkersAi(textModel, {
       messages: [
         { role: 'system', content: TEXT_SYSTEM_PROMPT },
-        { role: 'user', content: withImagePromptInstruction(prompt) },
+        { role: 'user', content: req.body?.includeImagePrompt === false ? prompt : withImagePromptInstruction(prompt) },
       ],
       max_tokens: 1400,
     });
