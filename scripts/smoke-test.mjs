@@ -64,7 +64,7 @@ try {
   console.log('PASS browser app loads and writing panel opens');
 
   await page.getByRole('button', { name: /Library/i }).click();
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[type="file"]').last().setInputFiles({
     name: 'smoke-test-manuscript.md',
     mimeType: 'text/markdown',
     buffer: Buffer.from('# Chapter One\\n\\nA first paragraph with enough text to verify that the imported manuscript reaches the editor.\\n\\n## Chapter Two\\n\\nA second paragraph that should appear in a separate chapter section.'),
