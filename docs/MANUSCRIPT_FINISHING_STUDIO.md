@@ -26,7 +26,7 @@ PerchReedsy is being extended from a local-first book editor into a manuscript f
 - Every proposal carries the section context, quoted original wording, rationale, and replacement text. The current UI accepts changes only when the original wording can be located safely within one editor text run.
 - The UI must show before/after text and require explicit acceptance. Store accepted edits as new versions.
 - Expansion is opt-in and always shown as an addition or replacement proposal.
-- Build and persist a cross-chapter book bible from the manuscript: section summaries, characters, locations, timeline evidence, style observations, and open questions. Distinguish explicit facts from model inferences; feed the saved bible into developmental and continuity passes.
+- Build and persist a draft cross-chapter book bible from the manuscript: section summaries, characters, locations, timeline evidence, style observations, and open questions. Distinguish explicit facts from model inferences, require author verification before treating facts as canon, and feed the saved bible into developmental and continuity passes.
 - Long manuscripts are processed by section-sized chunks with rolling summaries and named entities, not by truncating the book to its final few thousand characters. The current book-bible builder processes chapter chunks sequentially and persists the aggregate locally.
 
 ## Illustration workflow
