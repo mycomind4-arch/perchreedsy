@@ -90,7 +90,7 @@ Open **Library → Import** and select a .docx, .txt, or .md manuscript. DOCX im
 
 ## Manuscript review and illustration workflow
 
-Use the **Review** action to see deterministic structure checks and possible visual passages. AI editorial passes run on one selected section at a time; suggestions show the original and proposed wording, and only accepted changes are written into the book. The illustration planner separately proposes scene anchors and image prompts. Select **Generate and insert here** to create an illustration and insert it after the matching passage. If the exact anchor cannot be found, insertion is cancelled.
+Use the **Review** action to see deterministic structure checks and possible visual passages. Build a persistent book bible across chapters to collect summaries, characters, locations, timeline evidence, style observations, and open questions. Developmental and continuity passes can use that saved context. AI editorial passes run on one selected section at a time; suggestions show the original and proposed wording, and only accepted changes are written into the book. The illustration planner separately proposes scene anchors and image prompts. Select **Generate and insert here** to create an illustration and insert it after the matching passage. If the exact anchor cannot be found, insertion is cancelled.
 
 ## Reedsy Studio workflow
 
