@@ -84,7 +84,15 @@ For local development the Vite dev server proxies `/api` to the Express service 
 
 `server/index.ts` still contains the original unofficial Perchance text bridge and `image_worker/` still contains the Python image worker. Both rely on browser automation and only work from a residential IP: Perchance's verification endpoint returns a Turnstile challenge to any datacenter IP, including Cloudflare. They are kept for local experimentation and are not used by the deployed Worker, which answers those routes with HTTP 410.
 
-## Importing manuscripts\n\nOpen **Library → Import** and select a .docx, .txt, or .md manuscript. DOCX import uses Mammoth to retain semantic headings, paragraphs, basic inline formatting, lists, links, and embedded images; exact Word page layout and floating text boxes are not reproduced. Markdown headings and explicit Chapter/Part/Prologue/Epilogue headings become separate sections; paragraph order and text are preserved. Multiple files can be selected in one import. The original files are never modified. Existing .djbook/.djlib backups continue to import as before. EPUB import is the next import milestone.\n\n## Manuscript review and illustration workflow\n\nUse the **Review** action to see deterministic structure checks and possible visual passages. AI editorial passes run on one selected section at a time; suggestions show the original and proposed wording, and only accepted changes are written into the book. The illustration planner separately proposes scene anchors and image prompts. Select **Generate and insert here** to create an illustration and insert it after the matching passage. If the exact anchor cannot be found, insertion is cancelled.\n\n## Reedsy Studio workflow
+## Importing manuscripts
+
+Open **Library → Import** and select a .docx, .txt, or .md manuscript. DOCX import uses Mammoth to retain semantic headings, paragraphs, basic inline formatting, lists, links, and embedded images; exact Word page layout and floating text boxes are not reproduced. Markdown headings and explicit Chapter/Part/Prologue/Epilogue headings become separate sections; paragraph order and text are preserved. Multiple files can be selected in one import. The original files are never modified. Existing .djbook/.djlib backups continue to import as before. EPUB import is the next import milestone.
+
+## Manuscript review and illustration workflow
+
+Use the **Review** action to see deterministic structure checks and possible visual passages. AI editorial passes run on one selected section at a time; suggestions show the original and proposed wording, and only accepted changes are written into the book. The illustration planner separately proposes scene anchors and image prompts. Select **Generate and insert here** to create an illustration and insert it after the matching passage. If the exact anchor cannot be found, insertion is cancelled.
+
+## Reedsy Studio workflow
 
 Reedsy Studio remains the canonical place to sign in and manage your Reedsy account. PerchReedsy does not collect Reedsy credentials or automate account login. The current editor foundation supports its own project backup format plus EPUB/PDF export. DOCX import is now available through Library → Import. DOCX export and ODT support remain future compatibility work.
 
