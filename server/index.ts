@@ -241,12 +241,13 @@ app.post('/api/ai/text', async (req, res) => {
     return res.status(413).json({ error: 'Prompt is too long (' + MAX_PROMPT_LENGTH.toLocaleString('en-US') + ' character limit).' });
   }
   try {
+    const maxTokens = typeof req.body?.maxTokens === 'number' ? Math.min(4000, Math.max(200, Math.floor(req.body.maxTokens))) : 1400;
     const raw = await runWorkersAi(textModel, {
       messages: [
         { role: 'system', content: TEXT_SYSTEM_PROMPT },
-        { role: 'user', content: withImagePromptInstruction(prompt) },
+        { role: 'user', content: req.body?.includeImagePrompt === false ? prompt : withImagePromptInstruction(prompt) },
       ],
-      max_tokens: 1400,
+      max_tokens: maxTokens,
     });
     const parsed = parseStructured(extractText(raw));
     if (!parsed.text) return res.status(502).json({ error: 'The model returned an empty response. Try again.' });

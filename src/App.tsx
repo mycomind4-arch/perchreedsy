@@ -6,6 +6,7 @@ import {
   Palette,
   LayoutGrid,
   Sparkles,
+  FileSearch,
 } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import EditorPane from './components/Editor';
@@ -16,9 +17,10 @@ import TemplateModal from './components/TemplateModal';
 import LibraryModal from './components/LibraryModal';
 import { useBookStore } from './store/bookStore';
 import WritingAssistant from './components/WritingAssistant';
+import ManuscriptReviewModal from './components/ManuscriptReviewModal';
 import './styles/editor.css';
 
-function TopBar({ onToggleAI, aiOpen }: { onToggleAI: () => void; aiOpen: boolean }) {
+function TopBar({ onToggleAI, aiOpen, onOpenReview }: { onToggleAI: () => void; aiOpen: boolean; onOpenReview: () => void }) {
   const {
     book,
     showNotesPanel,
@@ -86,6 +88,15 @@ function TopBar({ onToggleAI, aiOpen }: { onToggleAI: () => void; aiOpen: boolea
         </button>
 
         <button
+          onClick={onOpenReview}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-600 hover:bg-stone-100 rounded-lg transition-colors"
+          title="Review manuscript"
+        >
+          <FileSearch size={14} />
+          Review
+        </button>
+
+        <button
           onClick={toggleNotesPanel}
           className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors ${
             showNotesPanel
@@ -128,6 +139,7 @@ function TopBar({ onToggleAI, aiOpen }: { onToggleAI: () => void; aiOpen: boolea
 
 export default function App() {
   const [aiOpen, setAiOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const {
     book,
     activeSectionId,
@@ -148,7 +160,7 @@ export default function App() {
 
   return (
     <div className="h-screen flex flex-col bg-white overflow-hidden">
-      <TopBar aiOpen={aiOpen} onToggleAI={() => setAiOpen((open) => !open)} />
+      <TopBar aiOpen={aiOpen} onToggleAI={() => setAiOpen((open) => !open)} onOpenReview={() => setReviewOpen(true)} />
       <div className="flex flex-1 min-h-0 overflow-hidden">
         <Sidebar />
         <EditorPane />
@@ -159,6 +171,7 @@ export default function App() {
       {showExportModal && <ExportModal />}
       {showTemplateModal && <TemplateModal />}
       {showLibrary && <LibraryModal />}
+      {reviewOpen && <ManuscriptReviewModal onClose={() => setReviewOpen(false)} />}
     </div>
   );
 }

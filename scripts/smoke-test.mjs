@@ -51,14 +51,7 @@ try {
   }
   console.log('PASS text endpoint rejects GET');
 
-  const imageUploadValidation = await fetch(api + '/api/images', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}),
-  });
-  if (imageUploadValidation.status !== 400) {
-    throw new Error('Empty image upload should return HTTP 400, got ' + imageUploadValidation.status);
-  }
-  console.log('PASS image upload endpoint validation');
-
+  // The local Express development server does not expose the production Worker image-storage route.
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   const pageErrors = [];
@@ -69,6 +62,22 @@ try {
   await page.getByPlaceholder(/Describe the scene/i).waitFor();
   if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join('; '));
   console.log('PASS browser app loads and writing panel opens');
+
+  await page.getByRole('button', { name: /Library/i }).click();
+  await page.locator('input[type="file"]').last().setInputFiles({
+    name: 'smoke-test-manuscript.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from('# Chapter One\\n\\nA first paragraph with enough text to verify that the imported manuscript reaches the editor.\\n\\n## Chapter Two\\n\\nA second paragraph that should appear in a separate chapter section.'),
+  });
+  await page.getByText('Imported 1 book.').waitFor();
+  console.log('PASS Markdown manuscript import creates a separate library book');
+
+  await page.getByRole('button', { name: /Close library/i }).click();
+  await page.getByRole('button', { name: /^Review$/i }).click();
+  await page.getByRole('heading', { name: /Manuscript review/i }).waitFor();
+  await page.getByRole('heading', { name: /Structural checks/i }).waitFor();
+  await page.getByRole('heading', { name: /Book bible & continuity memory/i }).waitFor();
+  console.log('PASS manuscript review dashboard opens for imported book');
 
   if (liveText) {
     const response = await fetch(api + '/api/ai/text', {

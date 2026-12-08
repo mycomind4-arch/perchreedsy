@@ -27,6 +27,17 @@ export interface DailyGoal {
   wordsWritten: number;
 }
 
+export interface BookBible {
+  synopsis: string;
+  sectionSummaries: Array<{ sectionId: string; sectionTitle: string; summary: string }>;
+  characters: Array<{ name: string; description: string; firstSeenIn: string; certainty: 'explicit' | 'inferred' }>;
+  locations: Array<{ name: string; description: string; firstSeenIn: string; certainty: 'explicit' | 'inferred' }>;
+  timeline: Array<{ event: string; sectionTitle: string; evidence: string }>;
+  styleGuide: string[];
+  openQuestions: string[];
+  updatedAt: string;
+}
+
 export interface Book {
   id: string;
   title: string;
@@ -39,6 +50,7 @@ export interface Book {
   dailyGoal: number;
   wordCountGoal: number;        // total manuscript target, e.g. 80000
   goalHistory: DailyGoal[];
+  bookBible?: BookBible;
   createdAt: string;
   updatedAt: string;
 }
