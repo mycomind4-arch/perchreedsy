@@ -35,9 +35,9 @@ function inspectVisiblePage() {
     const s = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
   };
-  const clean = (s) => (s || '').replace(/\\s+/g, ' ').trim();
-  const title = clean(document.querySelector('main h1, [role="main"] h1, h1')?.innerText) ||
-    clean(document.title).replace(/\\s*[|–-]\\s*Reedsy.*$/i, '');
+  const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const title = clean(document.querySelector('[data-testid*="book-title"], [aria-label*="book title"], main h1, [role="main"] h1, h1')?.innerText) ||
+    clean(document.title).replace(/\s*[|–-]\s*Reedsy.*$/i, '');
   const author = clean(document.querySelector('[data-author], .author-name')?.textContent);
   const editors = [...document.querySelectorAll('[contenteditable="true"], .ProseMirror, [data-testid*="editor"]')]
     .filter(visible)
@@ -46,8 +46,9 @@ function inspectVisiblePage() {
     .sort((a, b) => b.text.length - a.text.length);
   const editor = editors[0];
   const chapterHeading = clean(
-    document.querySelector('main h1, main h2, [role="main"] h1, [role="main"] h2')?.innerText
-  ) || 'Captured chapter ' + (new Date()).toLocaleString();
+    document.querySelector('main h2, [role="main"] h2')?.innerText ||
+    editor?.el.querySelector('h1, h2, h3')?.innerText
+  ) || 'Chapter ' + (document.querySelectorAll('[contenteditable="true"], .ProseMirror').length ? '1' : 'Captured');
   const links = [...document.querySelectorAll('a[href]')]
     .filter(visible)
     .map((a) => ({ title: clean(a.innerText || a.getAttribute('aria-label')), url: a.href }))
@@ -145,7 +146,7 @@ captureButton.addEventListener('click', async () => {
       content: JSON.stringify(doc),
       order: session.sections.length,
       notes: [],
-      wordCount: textContent.split(/\\s+/).filter(Boolean).length
+      wordCount: textContent.split(/\s+/).filter(Boolean).length
     });
     await saveSession(session);
     say('Captured "' + sectionTitle + '". Open the next chapter and capture it, or build your import file.');
@@ -177,8 +178,8 @@ downloadButton.addEventListener('click', async () => {
     const blob = new Blob([JSON.stringify(book, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     await chrome.downloads.download({ url, filename: (book.title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'Reedsy-book') + '.djbook', saveAs: true });
-    URL.revokeObjectURL(url);
-    say('Your .djbook file is ready. In PerchReedsy choose Library → Import.');
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    say('Your .djbook file is ready. In PerchReedsy choose Library → Import. Image links may require Reedsy access and may need to be re-added if they are private.');
   } catch (error) { say(error.message || String(error)); }
 });
 
