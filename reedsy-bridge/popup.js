@@ -48,7 +48,7 @@ function inspectVisiblePage() {
   const chapterHeading = clean(
     document.querySelector('main h2, [role="main"] h2')?.innerText ||
     editor?.el.querySelector('h1, h2, h3')?.innerText
-  ) || 'Chapter ' + (document.querySelectorAll('[contenteditable="true"], .ProseMirror').length ? '1' : 'Captured');
+  ) || '';
   const links = [...document.querySelectorAll('a[href]')]
     .filter(visible)
     .map((a) => ({ title: clean(a.innerText || a.getAttribute('aria-label')), url: a.href }))
