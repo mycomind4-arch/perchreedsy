@@ -179,7 +179,7 @@ downloadButton.addEventListener('click', async () => {
     const url = URL.createObjectURL(blob);
     await chrome.downloads.download({ url, filename: (book.title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'Reedsy-book') + '.djbook', saveAs: true });
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    say('Your .djbook file is ready. In PerchReedsy choose Library → Import. Image links may require Reedsy access and may need to be re-added if they are private.');
+    say('Your .djbook file is ready. In PerchReedsy choose Import from Reedsy in the top bar. Image links may require Reedsy access and may need to be re-added if they are private.');
   } catch (error) { say(error.message || String(error)); }
 });
 

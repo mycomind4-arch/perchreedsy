@@ -13,7 +13,7 @@ This is an experimental, user-operated bridge for importing Reedsy Studio chapte
 7. Click the Reedsy Bridge extension icon and choose **Capture this chapter**.
 8. Repeat for each chapter, opening each chapter yourself.
 9. Choose **Build .djbook import file**.
-10. In PerchReedsy, choose **Library → Import** and select the downloaded `.djbook` file.
+10. In PerchReedsy, choose **Import from Reedsy** in the top bar and select the downloaded `.djbook` file.
 
 ## What it does
 
