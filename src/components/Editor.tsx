@@ -53,7 +53,7 @@ function getPlaceholderText(section: { type: string; title: string }): string {
 function TitlePageView({ template }: { template: Template }) {
   const { book } = useBookStore();
   return (
-    <div className="flex-1 overflow-y-auto bg-stone-100">
+    <div className="perch-page-stage flex-1 overflow-y-auto bg-stone-100">
       <div className="max-w-2xl mx-auto my-8 px-8">
         <div className={`bg-white shadow-md rounded-sm px-12 py-10 editor-paper template-${template} flex flex-col items-center justify-center`} style={{ minHeight: 560 }}>
           <div className="flex-1 flex flex-col items-center justify-center text-center w-full py-16">
@@ -90,7 +90,7 @@ function TableOfContentsView({ template }: { template: Template }) {
     });
 
   return (
-    <div className="flex-1 overflow-y-auto bg-stone-100">
+    <div className="perch-page-stage flex-1 overflow-y-auto bg-stone-100">
       <div className="max-w-2xl mx-auto my-8 px-8">
         <div className={`bg-white shadow-md rounded-sm px-12 py-10 editor-paper template-${template}`}
           style={{ minHeight: 560 }}>
@@ -252,7 +252,7 @@ function StatusBar({
     : 0;
 
   return (
-    <div className="flex items-center justify-between px-6 py-2 bg-white border-t border-stone-200 text-xs text-stone-400 flex-shrink-0">
+    <div className="perch-statusbar flex items-center justify-between px-6 py-2 bg-white border-t border-stone-200 text-xs text-stone-400 flex-shrink-0">
       <div className="flex items-center gap-3">
         {wordCount > 0 && <span>{wordCount.toLocaleString()} words</span>}
         <button
@@ -454,12 +454,12 @@ export default function EditorPane() {
   if (activeSectionId === COVER_SECTION_ID) return <CoverPane />;
 
   if (!activeSection) {
-    return <div className="flex-1 flex items-center justify-center text-stone-400">Select a section to start writing</div>;
+    return <div className="perch-editor-shell flex-1 flex items-center justify-center text-stone-400">Select a section to start writing</div>;
   }
 
   if (isEpigraphSection(activeSection)) {
     return (
-      <div className={`flex-1 flex flex-col min-w-0 ${templateClasses[book.template]}`}>
+      <div className={`perch-editor-shell flex-1 flex flex-col min-w-0 ${templateClasses[book.template]}`}>
         <EpigraphEditor section={activeSection} template={book.template} />
         <StatusBar wordCount={0} book={book} getTodayGoal={getTodayGoal} />
       </div>
@@ -468,7 +468,7 @@ export default function EditorPane() {
 
   if (isTitlePageSection(activeSection)) {
     return (
-      <div className={`flex-1 flex flex-col min-w-0 ${templateClasses[book.template]}`}>
+      <div className={`perch-editor-shell flex-1 flex flex-col min-w-0 ${templateClasses[book.template]}`}>
         <TitlePageView template={book.template} />
         <StatusBar wordCount={0} book={book} getTodayGoal={getTodayGoal} />
       </div>
@@ -477,7 +477,7 @@ export default function EditorPane() {
 
   if (isTocSection(activeSection)) {
     return (
-      <div className={`flex-1 flex flex-col min-w-0 ${templateClasses[book.template]}`}>
+      <div className={`perch-editor-shell flex-1 flex flex-col min-w-0 ${templateClasses[book.template]}`}>
         <TableOfContentsView template={book.template} />
         <StatusBar wordCount={0} book={book} getTodayGoal={getTodayGoal} />
       </div>
@@ -491,11 +491,11 @@ export default function EditorPane() {
     : null;
 
   return (
-    <div className={`flex-1 flex flex-col min-w-0 bg-stone-100 ${templateClasses[book.template]}`}>
+    <div className={`perch-editor-shell flex-1 flex flex-col min-w-0 bg-stone-100 ${templateClasses[book.template]}`}>
       <Toolbar editor={editor} onInsertImage={() => setShowImageModal(true)} onSceneBreak={handleSceneBreak}
         paragraphIndent={book.paragraphIndent} />
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="perch-page-stage flex-1 overflow-y-auto">
         <div className="max-w-2xl mx-auto my-8 px-8">
           <div className={`mb-8 text-center editor-section-header template-${book.template}`}>
             <div className="text-xs uppercase tracking-widest text-stone-400 mb-2">
