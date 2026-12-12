@@ -109,7 +109,7 @@ export default function NotesPanel() {
   };
 
   return (
-    <aside className="w-64 flex-shrink-0 bg-stone-50 border-l border-stone-200 flex flex-col h-screen overflow-hidden">
+    <aside className="perch-side-panel w-64 flex-shrink-0 bg-stone-50 border-l border-stone-200 flex flex-col h-screen overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200">
         <div className="flex items-center gap-2">
           <StickyNote size={15} className="text-dj-red" />

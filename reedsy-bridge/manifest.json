@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Reedsy Bridge for PerchReedsy",
+  "version": "0.1.0",
+  "description": "Capture the Reedsy book or chapter you are viewing and import it into PerchReedsy.",
+  "permissions": ["activeTab", "scripting", "storage", "downloads"],
+  "action": {
+    "default_title": "Reedsy Bridge",
+    "default_popup": "popup.html"
+  }
+}

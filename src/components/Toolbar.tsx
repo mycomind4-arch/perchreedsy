@@ -62,7 +62,7 @@ export default function Toolbar({ editor, onInsertImage, onSceneBreak }: Toolbar
   if (!editor) return null;
 
   return (
-    <div className="flex items-center gap-0.5 px-4 py-2 bg-white border-b border-stone-200 flex-wrap">
+    <div className="perch-toolbar flex items-center gap-0.5 px-4 py-2 bg-white border-b border-stone-200 flex-wrap">
       {/* Undo/Redo */}
       <Btn
         onClick={() => editor.chain().focus().undo().run()}

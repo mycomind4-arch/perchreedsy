@@ -85,7 +85,13 @@ For local development the Vite dev server proxies `/api` to the Express service 
 
 ## Reedsy Studio workflow
 
-Reedsy Studio remains the canonical place to sign in and manage your Reedsy account. PerchReedsy does not collect Reedsy credentials or automate account login. The current editor foundation supports its own project backup format plus EPUB/PDF export. DOCX/ODT import-export is a planned bridge milestone so manuscripts can move between Reedsy Studio and PerchReedsy more conveniently.
+Reedsy Studio remains the canonical place to sign in and manage your Reedsy account. PerchReedsy does not collect Reedsy credentials or automate account login.
+
+Reedsy's normal Studio export flow provides EPUB 3 and print PDF. Reedsy separately documents a Word backup action in Bookshelf → Manage → Exports → Back Up, but availability may vary; it is optional and is not required by PerchReedsy.
+
+An experimental Chrome companion is available in `reedsy-bridge/`. It captures the chapter currently open in your logged-in Reedsy tab only after you click Capture, accumulates chapters locally, and builds a `.djbook` file. Use the **Import from Reedsy** button in PerchReedsy’s top bar to select that file directly. It does not use a Reedsy API, read cookies, automate login, or bulk-scrape the library. See [Reedsy Bridge instructions](reedsy-bridge/README.md).
+
+The bridge is a first test, not yet a verified universal integration. Reedsy's page structure may change, and image URLs may not remain accessible outside Reedsy. Always keep the original Reedsy manuscript and verify imported text, chapter order, and images before relying on the PerchReedsy copy.
 
 ## Notes
 

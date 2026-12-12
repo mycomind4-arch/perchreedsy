@@ -106,7 +106,7 @@ export default function WritingAssistant({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <aside className="w-[360px] max-w-[42vw] flex-shrink-0 border-l border-stone-200 bg-white flex flex-col min-h-0">
+    <aside className="perch-ai-panel w-[360px] max-w-[42vw] flex-shrink-0 border-l border-stone-200 bg-white flex flex-col min-h-0">
       <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center"><Sparkles size={17} /></div>

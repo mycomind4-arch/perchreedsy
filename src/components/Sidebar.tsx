@@ -374,7 +374,7 @@ export default function Sidebar() {
   const backMatter = book.sections.filter((s) => s.type === 'backmatter');
 
   return (
-    <aside className="w-64 flex-shrink-0 bg-dj-maroon border-r border-white/10 flex flex-col h-screen overflow-hidden">
+    <aside className="perch-sidebar w-64 flex-shrink-0 bg-dj-maroon border-r border-white/10 flex flex-col h-screen overflow-hidden">
       <div className="px-4 py-5 border-b border-white/10">
         <div className="flex items-center gap-2 mb-3">
           <BookOpen size={18} className="text-dj-mint flex-shrink-0" />

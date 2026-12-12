@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reedsy Bridge</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;padding:16px;width:340px;background:#171717;color:#f5f5f5;font:14px/1.45 system-ui,sans-serif}
+    h1{font-size:17px;margin:0 0 4px}p{color:#b8b8b8;font-size:12px;margin:0 0 14px}
+    button{width:100%;border:1px solid #555;background:#292929;color:#fff;padding:10px 12px;border-radius:8px;margin:5px 0;text-align:left;cursor:pointer}
+    button.primary{background:#4f46a5;border-color:#6259c5}button:disabled{opacity:.45;cursor:not-allowed}
+    #status{min-height:34px;padding:8px 0;color:#c4b5fd;font-size:12px;white-space:pre-wrap}
+    #session{font-size:12px;color:#ddd;padding:8px;background:#222;border-radius:8px;margin-top:8px}
+    .muted{color:#999;font-size:11px;margin-top:12px}
+  </style>
+</head>
+<body>
+  <h1>Reedsy Bridge</h1>
+  <p>Capture only the book or chapter currently open in your Reedsy tab.</p>
+  <button id="scan">Scan visible bookshelf</button>
+  <button id="capture" class="primary">Capture this chapter</button>
+  <button id="download">Build .djbook import file</button>
+  <button id="clear">Clear capture session</button>
+  <div id="status" role="status"></div>
+  <div id="session">No chapters captured yet.</div>
+  <div class="muted">Nothing is sent to a server. Captures stay in this browser until downloaded or cleared.</div>
+  <script src="popup.js"></script>
+</body>
+</html>
