@@ -23,14 +23,16 @@
     "@tiptap/extension-underline": "^3.20.0",
     "@tiptap/react": "^3.20.0",
     "@tiptap/starter-kit": "^3.20.0",
+    "express": "^5.1.0",
     "idb-keyval": "^6.2.2",
     "lucide-react": "^0.575.0",
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "^1.56.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "zustand": "^5.0.11",
-    "express": "^5.1.0",
-    "playwright": "^1.56.1",
-    "mammoth": "^1.13.0"
+    "tesseract.js": "^7.0.0",
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
     "@types/express": "^5.0.5",

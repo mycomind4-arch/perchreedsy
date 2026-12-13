@@ -1,0 +1,778 @@
+{
+  "builder": "MycoMind",
+  "library_root_in_builder": "/Users/macdizzle/Standalone/library",
+  "library_catalog": [
+    {
+      "name": "Browser Agent Adapter",
+      "version": "",
+      "description": "# Browser Agent Adapter\n\nA local-only factory around Browser Use 1.x.\n\n## Install\n\n    python -m pip install -e '.[browser-use]'\n\nStart a local OpenAI-compatible inference endpoint (for example Ollama) and ensure a Chromium/Chrome installation is available. Do not pull a model until its disk and memory requirements are understood.\n\n## Example\n\n    import asyncio\n    from browser_agent_adapter import run_local_browser",
+      "kind": "engine",
+      "category": "Browser Agent Adapter",
+      "path": "Browser Agent Adapter"
+    },
+    {
+      "name": "Document Intelligence Adapter",
+      "version": "",
+      "description": "# Document Intelligence Adapter\n\nA provider-neutral local extraction interface that can use IBM Docling without replacing our PDF Engine.\n\n## Install\n\n    python -m pip install -e '.[docling]'\n\nThis installs Docling's PDF, DOCX and HTML format extras. Its standard PDF pipeline may download model assets on first use; the full local model stack is larger than the base parser dependencies. Prefetch assets deliberately f",
+      "kind": "engine",
+      "category": "Document Intelligence Adapter",
+      "path": "Document Intelligence Adapter"
+    },
+    {
+      "name": "@mailmypdf/agent-runtime",
+      "version": "0.4.0",
+      "description": "",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/agent-runtime"
+    },
+    {
+      "name": "@mailmypdf/core",
+      "version": "0.1.0",
+      "description": "",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/core"
+    },
+    {
+      "name": "@mailmypdf/document-intelligence",
+      "version": "0.1.0",
+      "description": "",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/document-intelligence"
+    },
+    {
+      "name": "@mailmypdf/documents",
+      "version": "0.1.0",
+      "description": "",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/documents"
+    },
+    {
+      "name": "@mailmypdf/fulfillment",
+      "version": "0.1.0",
+      "description": "Provider-neutral fulfillment contracts, mailing orders, schedules, batches, address verification and recipient resolution.",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/fulfillment"
+    },
+    {
+      "name": "@mailmypdf/identity-capacity",
+      "version": "0.1.0",
+      "description": "Reusable identity, naming, source-authority, capacity, and party-resolution primitives for MailMyPDF",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/identity-capacity"
+    },
+    {
+      "name": "@mailmypdf/intelligence",
+      "version": "0.1.0",
+      "description": "Unified intelligence relationship architecture for the MailMyPDF ecosystem",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/intelligence"
+    },
+    {
+      "name": "@mailmypdf/jurisdiction-rules",
+      "version": "0.1.0",
+      "description": "Versioned jurisdiction-specific rule packs with explicit authority, effective dates, and coverage status for MailMyPDF",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/jurisdiction-rules"
+    },
+    {
+      "name": "@mailmypdf/packet-builder",
+      "version": "0.1.0",
+      "description": "",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform/packages/packet-builder"
+    },
+    {
+      "name": "mycomind-document-platform",
+      "version": "0.1.0",
+      "description": "# Document & Shared Platform Engines\n\nAn independently extracted local workspace from MailMyPDF. These packages are grouped because they share core document, identity, intelligence and runtime contracts.\n\n## Packages\n\n- **core** \u2014 identifiers, validation and result primitives.\n- **documents** \u2014 canonical document model, hashes, provenance, privacy review, scanning and retention contracts.\n- **document-intelligence** ",
+      "kind": "package",
+      "category": "Document Platform",
+      "path": "Document Platform"
+    },
+    {
+      "name": "@mycomind4/evidence-graph",
+      "version": "0.1.0",
+      "description": "Standalone evidence provenance graph for tracing sources, findings, strategies and drafts.",
+      "kind": "package",
+      "category": "Evidence Graph Engine",
+      "path": "Evidence Graph Engine"
+    },
+    {
+      "name": "Legal Intelligence Library",
+      "version": "",
+      "description": "# Legal Intelligence Library\n\nA reusable, source-grounded legal technology foundation for future applications.\n\n## Purpose\nBuild reusable components for legal research, document understanding, procedural workflows, evidence organization, and document assembly. This is infrastructure for AppealDesk, Gov-Reply, Fair Process Maps, MailMyPDF, and future products.\n\nThis is not a law firm, attorney substitute, or source of",
+      "kind": "engine",
+      "category": "Legal Intelligence Library",
+      "path": "Legal Intelligence Library"
+    },
+    {
+      "name": "@mycomind/pdf-engine",
+      "version": "0.1.0",
+      "description": "Framework-independent, browser-first PDF document operations and viewer adapter.",
+      "kind": "package",
+      "category": "PDF Engine",
+      "path": "PDF Engine"
+    },
+    {
+      "name": "@mycomind/backend-foundation",
+      "version": "0.1.0",
+      "description": "Provider-neutral request context, authorization, tenant-scoped repository and backend contracts.",
+      "kind": "package",
+      "category": "Platform Foundations",
+      "path": "Platform Foundations/packages/backend-foundation"
+    },
+    {
+      "name": "@mycomind/forms-engine",
+      "version": "0.1.0",
+      "description": "Schema-driven universal forms, validation, conditional fields and versioned draft persistence.",
+      "kind": "package",
+      "category": "Platform Foundations",
+      "path": "Platform Foundations/packages/forms-engine"
+    },
+    {
+      "name": "@mycomind/notification-engine",
+      "version": "0.1.0",
+      "description": "Provider-neutral notification dispatch, preferences, idempotency and scheduling contracts.",
+      "kind": "package",
+      "category": "Platform Foundations",
+      "path": "Platform Foundations/packages/notification-engine"
+    },
+    {
+      "name": "@mycomind/observability-engine",
+      "version": "0.1.0",
+      "description": "Structured telemetry, secret redaction, metrics, audit events and health checks.",
+      "kind": "package",
+      "category": "Platform Foundations",
+      "path": "Platform Foundations/packages/observability-engine"
+    },
+    {
+      "name": "@mycomind/platform-foundations",
+      "version": "0.1.0",
+      "description": "Private npm workspace containing five provider-neutral application foundation engines.",
+      "kind": "package",
+      "category": "Platform Foundations",
+      "path": "Platform Foundations"
+    },
+    {
+      "name": "@mycomind/search-knowledge-engine",
+      "version": "0.1.0",
+      "description": "Tenant-isolated search, source provenance, lexical retrieval and hybrid vector ranking.",
+      "kind": "package",
+      "category": "Platform Foundations",
+      "path": "Platform Foundations/packages/search-knowledge-engine"
+    },
+    {
+      "name": "@mycomind/component-foundry-sandbox",
+      "version": "",
+      "description": "Reference-only ReUI component collection. # MyComind Component Foundry \u2014 Intake Catalog\n\nInventory date: 2026-12-05.\n\n## Imported from ReUI (MIT)\n\n### Data and query\n- **Data Grid** \u2014 virtualized tables, sorting, filtering, pagination, column visibility, resizing/reordering, selection, drag/drop and tree-row support.\n- **Advanced Filters** \u2014 nested AND/OR query builder, typed value editors, filter chips, date conditi",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/Component Foundry/sandbox"
+    },
+    {
+      "name": "@mycomind/component-integrations",
+      "version": "0.1.0",
+      "description": "# MyComind Component Integrations\n\nIsolated npm package intake for specialized open-source React component collections that do not belong in the ReUI copy-and-own sandbox.\n\n## Installed packages\n- `@assistant-ui/react@0.15.38` \u2014 MIT; AI chat and assistant interaction primitives.\n- `@tremor/react@3.18.7` \u2014 Apache-2.0; charts, metrics and dashboard components.\n- `platejs@53.5.8` \u2014 MIT; rich-text editor framework and pl",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/Component Foundry/integrations"
+    },
+    {
+      "name": "@mycomind/legal-evidence-components",
+      "version": "0.1.0",
+      "description": "Reusable, evidence-first React components for case files, source provenance, timelines, claim mapping and audit review.",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/Legal Evidence Components"
+    },
+    {
+      "name": "@mycomind/marketplace-domain-engine",
+      "version": "0.1.0",
+      "description": "Provider-independent catalog, inventory, order and rating domain logic extracted from Atelier Market.",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/Marketplace Domain Engine"
+    },
+    {
+      "name": "@mycomind/tanstack-starter",
+      "version": "0.1.0",
+      "description": "# MyComind TanStack Starter\n\nA provider-neutral React 19 + TanStack Start foundation for building MyComind applications. It brings the reusable UI, PDF, foundation, document, workflow, and legal evidence packages into one tested starter.\n\n## Included\n\n- TanStack Start and file-based TanStack Router\n- TanStack Query with a fresh QueryClient per router/request\n- React 19, strict TypeScript, Vite, generic app metadata, ",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/MyComind TanStack Starter"
+    },
+    {
+      "name": "@mycomind/tanstack-starter",
+      "version": "0.1.0",
+      "description": "# MyComind TanStack Start Starter \u2014 Prototype\n\nThis is an isolated starter prototype staged for eventual transfer to its own private repository. It lives under `starter-prototype/` in the QuoteCheck extraction branch; it does not alter QuoteCheck's application runtime or default branch.\n\n## Stack\n\n- React 19\n- TanStack Start + Router\n- TanStack Query\n- Vite with the official TanStack Start and React plugins\n- TypeScr",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/Quotecheck-2 Starter Extraction/starter-prototype"
+    },
+    {
+      "name": "@mycomind/ui-components",
+      "version": "0.4.0",
+      "description": "Accessible, composable React interface systems for MyComind applications.",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/UI Components"
+    },
+    {
+      "name": "tanstack_start_ts",
+      "version": "",
+      "description": "# QuoteCheck 2\n\nA local-first contractor quote investigation app. The TanStack Start interface is backed by the analysis engine and optional Cloudflare AI review from the original QuoteCheck project.\n\n## Run locally\n\nRequires Node.js 22 or newer.\n\n```bash\nnpm install\nnpm run dev\n```\n\nUseful checks:\n\n```bash\nnpm test\nnpm run typecheck\nnpm run build\n```\n\nThe development server prints the local URL. The normal analysis ",
+      "kind": "package",
+      "category": "Reusable Libraries",
+      "path": "Reusable Libraries/Quotecheck-2 Starter Extraction"
+    },
+    {
+      "name": "@gorules/zen-engine",
+      "version": "2.1.12",
+      "description": "Open-source Business Rules Engine for Node.js, powered by Rust",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/GoRules ZEN/bindings/nodejs"
+    },
+    {
+      "name": "@mendable/firecrawl-rs",
+      "version": "1.0.0",
+      "description": "Template project for writing node package with napi-rs",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Firecrawl Local/apps/api/native"
+    },
+    {
+      "name": "@opendataloader/pdf",
+      "version": "2.5.25-dev.0",
+      "description": "A Node.js wrapper for the opendataloader-pdf Java CLI.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/OpenDataLoader PDF/node/opendataloader-pdf"
+    },
+    {
+      "name": "@veritio/better-auth",
+      "version": "0.0.4",
+      "description": "Better Auth adapter for recording Veritio audit trail evidence from server-side auth lifecycle events.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/better-auth"
+    },
+    {
+      "name": "@veritio/claude-code",
+      "version": "0.4.8",
+      "description": "Capture Claude Code agent activity as Veritio evidence via hooks, with a local file sink or ingest POST.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/claude-code"
+    },
+    {
+      "name": "@veritio/codex",
+      "version": "0.0.3",
+      "description": "Capture Codex CLI agent activity as Veritio evidence via the notify hook, with a local file sink or ingest POST.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/codex"
+    },
+    {
+      "name": "@veritio/core",
+      "version": "0.4.8",
+      "description": "Protocol-first TypeScript SDK for application audit trails, consent history, retention, and data subject workflow evidence.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/sdks/typescript"
+    },
+    {
+      "name": "@veritio/example-claude-code-capture",
+      "version": "",
+      "description": "# Claude Code Capture\n\nRuns the real `@veritio/claude-code` hook binary end to end: simulated Claude\nCode hook events go in over stdin (exactly as Claude Code delivers them), a\nhash-chained, **redacted** evidence trail comes out, and the session is queried\nback and exported as a verifiable bundle.\n\n## What it proves\n\n- `SessionStart \u2192 UserPromptSubmit \u2192 PreToolUse \u2192 PostToolUse \u2192 Stop \u2192\n  SessionEnd` maps to `agent.s",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/claude-code-capture"
+    },
+    {
+      "name": "@veritio/example-cloud-full-governance-poc",
+      "version": "",
+      "description": "# Veritio Cloud Payload POC\n\nRunnable SDK coverage harness for hosted-compatible ingest/read payloads. It\ncovers every current SDK audit template outside the excluded agent-session and\ncode-change families.\n\nThis example does not prove Cloudflare deployment readiness. The OSS repo owns\nthe portable evidence payloads and optional HTTP smoke client; Worker, Pages,\nR2, D1, key routing, and deployment configuration belon",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/cloud-full-governance-poc"
+    },
+    {
+      "name": "@veritio/example-nextjs-better-auth",
+      "version": "",
+      "description": "# Next.js + Better Auth Governed Change Reference\n\nRunnable Next.js 16 App Router reference that turns a real UI action into a\ngoverned Veritio `Change` and dispatches it server-to-server to hosted Veritio\nCloud. Run `bun run verify:examples` from the repo root to build and typecheck it\nwith the rest of the examples.\n\nThis example mirrors the flagship TanStack Start and React references: the same\ngoverned-change spin",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/nextjs-better-auth"
+    },
+    {
+      "name": "@veritio/example-react-better-auth",
+      "version": "",
+      "description": "# React + Better Auth Governed-Change Example\n\nRunnable Vite + React SPA backed by an Express server. A real UI action \u2014 edit an\nentry, run the cost agent, or roll back \u2014 becomes a governed **Change**: it is\ncaptured through the SDK's `createGovernedActionDraft`, staged in a transactional\noutbox, and dispatched server-to-server to the hosted Veritio Cloud, where it\nappears live under **Evidence \u2192 Changes**.\n\nThe brow",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/react-better-auth"
+    },
+    {
+      "name": "@veritio/example-risk-scoring-walkthrough",
+      "version": "",
+      "description": "# Risk Scoring Walkthrough\n\nRunnable, tested tour of the Veritio risk-scoring surface: per-step scoring,\nepisode rollups, temperature-derived policies, per-action frequency rules, and\n`security.risk` assertions. Risk scoring supports compliance evidence; it does\nnot guarantee legal compliance and is not legal advice.\n\nThe auth event stream is produced by the real `@veritio/better-auth` adapter\nagainst an in-memory re",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/risk-scoring-walkthrough"
+    },
+    {
+      "name": "@veritio/example-storage-mongodb",
+      "version": "",
+      "description": "# MongoDB Storage Example\n\nReference skeleton for persisting Veritio audit records in MongoDB. It is not\ninstalled by the root workspace verification command.\n\nThe reusable store lives in `@veritio/storage`. This example shows the expected\nhost boundary: applications provide a Mongo collection plus a transaction\nwrapper. It contains no connection strings or database credentials.\n\n## Files\n\n- `src/create-mongo-audit-s",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/storage-mongodb"
+    },
+    {
+      "name": "@veritio/example-storage-mysql-mariadb",
+      "version": "",
+      "description": "# MySQL / MariaDB Storage Example\n\nReference skeleton for persisting Veritio audit records in MySQL-compatible\ndatabases. It is not installed by the root workspace verification command.\n\nThe store factory receives a transaction-capable query boundary from the host\nserver and delegates to `@veritio/storage`. This directory contains no\nconnection strings or database credentials.\n\n## Files\n\n- `src/schema.sql` defines a ",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/storage-mysql-mariadb"
+    },
+    {
+      "name": "@veritio/example-storage-postgres-neon",
+      "version": "",
+      "description": "# Postgres / Neon Storage Example\n\nReference skeleton for persisting Veritio audit records in Postgres-compatible\ndatabases, including Neon. It is not installed by the root workspace\nverification command.\n\nThe store factory receives a transaction-capable query boundary from the host\nserver and delegates to `@veritio/storage`. This directory contains no\nconnection strings or database credentials.\n\n## Files\n\n- `src/sch",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/storage-postgres-neon"
+    },
+    {
+      "name": "@veritio/example-storage-redis",
+      "version": "",
+      "description": "# Redis Tip Cache Example\n\nReference skeleton for using Redis with Veritio audit records. It is not\ninstalled by the root workspace verification command.\n\nThe `@veritio/storage` Redis helper shown here is a validated tenant-tip cache.\nIt is not an `AuditStore` and should be used alongside a durable store such as\nPostgres, Neon, MySQL, MariaDB, or MongoDB.\n\n## Files\n\n- `src/create-redis-tip-cache.ts` adapts a host-inj",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/storage-redis"
+    },
+    {
+      "name": "@veritio/example-sveltekit-better-auth",
+      "version": "",
+      "description": "# SvelteKit + Better Auth Governed CRUD Example\n\nRunnable SvelteKit reference with Better Auth, Veritio lifecycle events, and a\nsmall governed CRUD API.\n\nThe recorder lives in `$lib/server`, which SvelteKit treats as server-only.\nRoutes call into that boundary to record and list tenant-scoped audit records.\nRecording happens only on the server.\n\n## What It Shows\n\n- `src/hooks.server.ts` mounts Better Auth with `svelt",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/sveltekit-better-auth"
+    },
+    {
+      "name": "@veritio/example-tanstack-start-better-auth",
+      "version": "",
+      "description": "# TanStack Start \u2014 Governed Change \u2192 Veritio Cloud (end to end)\n\nA runnable TanStack Start reference where a **real UI action** becomes a governed\n`Change` and travels all the way to the hosted Veritio Cloud:\n\n```\nedit an entry / run the cost agent / roll back\n  \u2192 @veritio/core createGovernedActionDraft        (change.declared + activity + entity.revision)\n  \u2192 @veritio/storage transactional outbox           (staged w",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/tanstack-start-better-auth"
+    },
+    {
+      "name": "@veritio/example-verify-tamper-detection",
+      "version": "",
+      "description": "# Verify + Tamper Detection\n\nDemonstrates the core Veritio integrity story in TypeScript: append hash-chained\naudit records, verify the chain, and watch verification **fail closed** under\neach realistic tampering class.\n\n## What it shows\n\n| Scenario | Result |\n|---|---|\n| Untampered export | `{ ok: true }` |\n| Stored metadata edited after the fact | `{ ok: false, index, reason: \"hash_mismatch\" }` |\n| Mid-chain record",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/verify-tamper-detection"
+    },
+    {
+      "name": "@veritio/example-vue-better-auth",
+      "version": "",
+      "description": "# Vue + Better Auth Governed-Change Example\n\nRunnable Vite + Vue 3 SPA backed by an Express server. A real UI action \u2014 edit an\nentry, run the cost agent, or roll back \u2014 becomes a governed **Change**: it is\ncaptured through the SDK's `createGovernedActionDraft`, staged in a transactional\noutbox, and dispatched server-to-server to the hosted Veritio Cloud, where it\nappears live under **Evidence \u2192 Changes**.\n\nThe browse",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/examples/vue-better-auth"
+    },
+    {
+      "name": "@veritio/express",
+      "version": "0.0.2",
+      "description": "# `@veritio/express`\n\nExpress adapter for request middleware and route-level event capture.\n\nThe adapter should support explicit route instrumentation before automatic request logging.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/express"
+    },
+    {
+      "name": "@veritio/gateway",
+      "version": "0.0.2",
+      "description": "Self-hosted AI governance gateway: transparent Anthropic/OpenAI passthrough proxy with virtual keys, enforced allowlist policy, provider-reported metering, and hash-chained Veritio evidence.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/gateway"
+    },
+    {
+      "name": "@veritio/hono",
+      "version": "0.0.2",
+      "description": "# `@veritio/hono`\n\nHono adapter for edge/server middleware and route handlers.\n\nThis adapter is intended for Workers, Bun, Node, and other Hono-compatible runtimes.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/hono"
+    },
+    {
+      "name": "@veritio/next",
+      "version": "0.0.4",
+      "description": "Next.js adapter for recording Veritio audit trail evidence from server-side route handlers and server actions.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/next"
+    },
+    {
+      "name": "@veritio/react",
+      "version": "0.0.4",
+      "description": "React helpers for annotating UI with Veritio evidence intents without client-side recording.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/react"
+    },
+    {
+      "name": "@veritio/server",
+      "version": "0.0.2",
+      "description": "Local and self-hosted Veritio Node server for Workbench, MCP, graph query, verification, and export preview.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/server/node"
+    },
+    {
+      "name": "@veritio/storage",
+      "version": "0.4.8",
+      "description": "Host-injected storage adapters for Veritio audit trail evidence.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/storage"
+    },
+    {
+      "name": "@veritio/svelte",
+      "version": "0.0.4",
+      "description": "Svelte helpers for annotating UI with Veritio evidence intents without client-side recording.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/svelte"
+    },
+    {
+      "name": "@veritio/sveltekit",
+      "version": "0.0.4",
+      "description": "SvelteKit adapter for recording Veritio audit trail evidence from server-side actions and endpoints.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/sveltekit"
+    },
+    {
+      "name": "@veritio/tanstack-start",
+      "version": "0.0.4",
+      "description": "TanStack Start adapter for recording Veritio audit trail evidence from server functions and route handlers.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/tanstack-start"
+    },
+    {
+      "name": "@veritio/trpc",
+      "version": "0.0.2",
+      "description": "# `@veritio/trpc`\n\ntRPC adapter for procedure middleware and mutation evidence.\n\nThe first version should focus on mutation procedures and explicit event names rather than recording every query.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/trpc"
+    },
+    {
+      "name": "@veritio/vue",
+      "version": "0.0.4",
+      "description": "Vue helpers for annotating UI with Veritio evidence intents without client-side recording.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/adapters/vue"
+    },
+    {
+      "name": "browser",
+      "version": "1.0.0",
+      "description": "",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Browserable/browser"
+    },
+    {
+      "name": "browserable",
+      "version": "1.0.13",
+      "description": "CLI tool to setup and run Browserable",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Browserable/cli"
+    },
+    {
+      "name": "browserable-js",
+      "version": "1.0.1",
+      "description": "JavaScript SDK for Browserable API",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Browserable/sdk/browserable-js"
+    },
+    {
+      "name": "chrome-plugin",
+      "version": "3.3.0",
+      "description": "The private grammar checker for 21st Century English",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/chrome-plugin"
+    },
+    {
+      "name": "commonjs-simple",
+      "version": "0.0.1",
+      "description": "# `commonjs-simple`\n\nAn example of using `harper.js@2.4.0` in a Node.js application.\nRead the source code in `index.js` to see what's going on.\n\nYou can run it using pnpm:\n\n```\npnpm install\npnpm start\n```",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/harper.js/examples/commonjs-simple"
+    },
+    {
+      "name": "components",
+      "version": "0.0.1",
+      "description": "",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/components"
+    },
+    {
+      "name": "firecrawl-scraper-js",
+      "version": "1.0.0",
+      "description": "",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Firecrawl Local/apps/api"
+    },
+    {
+      "name": "foliate-js",
+      "version": "0.0.0",
+      "description": "Render e-books in the browser",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Foliate-JS"
+    },
+    {
+      "name": "gev-geojson-geometry-engine",
+      "version": "0.1.0",
+      "description": "Extracted GeoJSON, line, polygon, corridor and proximity geometry helpers from God's Eye View.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/GeoJSON Geometry Engine"
+    },
+    {
+      "name": "gev-geospatial-core-engine",
+      "version": "0.1.0",
+      "description": "Extracted geospatial math and camera geometry utilities from God's Eye View.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/Geospatial Core Engine"
+    },
+    {
+      "name": "gev-rate-limit-engine",
+      "version": "0.1.0",
+      "description": "Extracted dependency-free rolling-window rate limiter from God's Eye View.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/Rate Limit Engine"
+    },
+    {
+      "name": "gev-scene-document-engine",
+      "version": "0.1.0",
+      "description": "Bounded, renderer-independent scene project validation, parsing and serialization.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/Scene Document Engine"
+    },
+    {
+      "name": "gev-scene-playback-engine",
+      "version": "0.1.0",
+      "description": "Renderer-agnostic scene/shot queue orchestration, cancellation and playback clock utilities.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/Scene Playback Engine"
+    },
+    {
+      "name": "gev-screen-clustering-engine",
+      "version": "0.1.0",
+      "description": "Screen-space point clustering with viewport projection, occlusion filtering and zoom-stable cluster state.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/Screen Clustering Engine"
+    },
+    {
+      "name": "gev-share-link-engine",
+      "version": "0.1.0",
+      "description": "Extracted share-path parsing and URL construction helpers from God's Eye View.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/Share Link Engine"
+    },
+    {
+      "name": "gev-weather-effects-engine",
+      "version": "0.1.0",
+      "description": "Extracted deterministic weather-effect profile and altitude attenuation math from God's Eye View.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gods Eye View/Weather Effects Engine"
+    },
+    {
+      "name": "Gotenberg",
+      "version": "",
+      "description": "<p align=\"center\">\n    <img src=\"https://raw.githubusercontent.com/gotenberg/art/main/logo.png\" alt=\"Gotenberg Logo\" width=\"150\" height=\"150\" />\n    <h3 align=\"center\">Gotenberg</h3>\n    <p align=\"center\">A Docker-based API for PDF</p>\n    <p align=\"center\">\n        <a href=\"https://hub.docker.com/r/gotenberg/gotenberg\"><img alt=\"Total downloads (gotenberg/gotenberg)\" src=\"https://img.shields.io/docker/pulls/gotenber",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Gotenberg"
+    },
+    {
+      "name": "Harper",
+      "version": "",
+      "description": "<div id=\"header\" align=\"center\">\n    <img src=\"logo.svg\" width=\"400px\" />\n    <h1>Harper</h1>\n</div>\n\n[![Harper Binaries](https://github.com/automattic/harper/actions/workflows/binaries.yml/badge.svg)](https://github.com/automattic/harper/actions/workflows/binaries.yml)\n[![Website](https://github.com/automattic/harper/actions/workflows/build_web.yml/badge.svg)](https://github.com/automattic/harper/actions/workflows/b",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper"
+    },
+    {
+      "name": "harper",
+      "version": "3.3.0",
+      "description": "The grammar checker for developers",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/vscode-plugin"
+    },
+    {
+      "name": "harper-desktop",
+      "version": "3.3.0",
+      "description": "# Harper Desktop\n\n![A screenshot of the first version of Harper Desktop](./screenshot.png)\n\n> __NOTICE__: Documentation for Harper Desktop is incomplete. It will be updated on a \"when we have time\" basis. \n\nFor context, see these posts:\n\n- [Build A Harper Desktop App](https://elijahpotter.dev/articles/building-a-harper-desktop-app)\n\nRight now, Harper Desktop does little more than serve as an offline editor for Markdo",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/harper-desktop"
+    },
+    {
+      "name": "harper-editor",
+      "version": "0.0.1",
+      "description": "Reusable Svelte editor components powered by Harper.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/harper-editor"
+    },
+    {
+      "name": "harper-web",
+      "version": "0.0.1",
+      "description": "# Web\n\nThis directory contains the source code for [https://writewithharper.com].\n\n## Building\n\nIn order to build the site, you must first compile `harper-wasm` with:\n\n```bash\nwasm-pack build --target bundler\n```",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/web"
+    },
+    {
+      "name": "harper.js",
+      "version": "3.3.0",
+      "description": "The grammar checker that respects your privacy.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/harper.js"
+    },
+    {
+      "name": "js-sdk-test",
+      "version": "1.0.0",
+      "description": "Test project for Browserable JS SDK",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Browserable/sdk/examples/js-sdk-test"
+    },
+    {
+      "name": "lint-framework",
+      "version": "0.0.1",
+      "description": "# `lint-framework`\n\nThe `lint-framework` serves one specific purpose.\nIt contains all the logic needed to read and write text to a text editor on a web page to perform linting actions, as well as all logic needed to render underlines and UI for reviewing those actions.\nIt exists separate from the Chrome/Firefox extensions because there are places where we wish to perform linting actions outside of the Chrome extensio",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/lint-framework"
+    },
+    {
+      "name": "obsidian-plugin",
+      "version": "3.3.0",
+      "description": "# Obsidian Plugin\n\nThis directory contains the source code for the [Obsidian](https://obsidian.md/) plugin.\n\nThe full documentation can be found [here](https://github.com/automattic/harper-obsidian-plugin).\n\n## Building\n\nIn order to build the plugin, you may use `just` like so:\n\n```bash\njust build-obsidian\n```",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/obsidian-plugin"
+    },
+    {
+      "name": "opendataloader-pdf-workspace",
+      "version": "",
+      "description": "OpenDataLoader PDF - Monorepo workspace",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/OpenDataLoader PDF"
+    },
+    {
+      "name": "react-redux-saga-boilerplate",
+      "version": "2022.3.0",
+      "description": "Boilerplate with React and Redux with Redux Saga",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Browserable/ui"
+    },
+    {
+      "name": "tasks",
+      "version": "0.0.0",
+      "description": "",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Browserable/tasks"
+    },
+    {
+      "name": "veritio",
+      "version": "0.1.1",
+      "description": "Local Veritio CLI for Workbench and MCP development.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol/cli"
+    },
+    {
+      "name": "veritio-oss-workspace",
+      "version": "",
+      "description": "Protocol-first OSS evidence layer for application audit trails, consent history, data subject workflows, retention, and compliance exports.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Veritio Evidence Protocol"
+    },
+    {
+      "name": "wordpress-plugin",
+      "version": "0.0.1",
+      "description": "The grammar checker that respects your privacy.",
+      "kind": "package",
+      "category": "Third-Party Engines",
+      "path": "Third-Party Engines/Harper/packages/wordpress-plugin"
+    },
+    {
+      "name": "@mycomind4/veritio-evidence-engine",
+      "version": "0.1.0",
+      "description": "Standalone extraction of Veritio's protocol-first tamper-evident audit and evidence-chain SDK",
+      "kind": "package",
+      "category": "Veritio Evidence Engine",
+      "path": "Veritio Evidence Engine"
+    },
+    {
+      "name": "@mycomind/web-ingestion-adapter",
+      "version": "0.1.0",
+      "description": "Zero-dependency client and launcher for Firecrawl Local.",
+      "kind": "package",
+      "category": "Web Ingestion Adapter",
+      "path": "Web Ingestion Adapter"
+    },
+    {
+      "name": "@mycomind/workflow-engine",
+      "version": "0.1.0",
+      "description": "Reusable workflow definitions, capability runtime, validation, orchestration, connector lifecycle, reliability and domain-pack contracts.",
+      "kind": "package",
+      "category": "Workflow Engine",
+      "path": "Workflow Engine"
+    }
+  ],
+  "starter": "/Users/macdizzle/Standalone/library/Reusable Libraries/MyComind TanStack Starter",
+  "staged_packages": [],
+  "last_staged_for": "",
+  "updated_at": "2026-12-10T21:10:51.310041+00:00"
+}

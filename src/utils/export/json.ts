@@ -32,6 +32,36 @@ export function exportLibraryJSON(books: Book[]): void {
 
 const VALID_SECTION_TYPES = new Set(['frontmatter', 'chapter', 'backmatter']);
 
+function validateSourceDocument(raw: unknown): Book['sourceDocument'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const source = raw as Record<string, unknown>;
+  if (
+    typeof source.filename !== 'string' ||
+    source.mimeType !== 'application/pdf' ||
+    typeof source.sizeBytes !== 'number' ||
+    typeof source.pageCount !== 'number' ||
+    typeof source.sha256 !== 'string' ||
+    !['selectable-text', 'ocr'].includes(source.extraction as string) ||
+    typeof source.importedAt !== 'string'
+  ) return undefined;
+  return {
+    filename: source.filename,
+    mimeType: 'application/pdf',
+    sizeBytes: source.sizeBytes,
+    pageCount: source.pageCount,
+    sha256: source.sha256,
+    extraction: source.extraction as NonNullable<Book['sourceDocument']>['extraction'],
+    ocrPageCount: typeof source.ocrPageCount === 'number' ? source.ocrPageCount : undefined,
+    ocrLanguage: ['eng', 'spa', 'fra', 'deu'].includes(source.ocrLanguage as string)
+      ? source.ocrLanguage as NonNullable<Book['sourceDocument']>['ocrLanguage']
+      : undefined,
+    embeddedImageCount: typeof source.embeddedImageCount === 'number' && Number.isInteger(source.embeddedImageCount) && source.embeddedImageCount >= 0
+      ? source.embeddedImageCount
+      : undefined,
+    importedAt: source.importedAt,
+  };
+}
+
 function validateSection(raw: unknown, idx: number): import('../../types').Section {
   if (!raw || typeof raw !== 'object') throw new Error(`Section ${idx} is not an object`);
   const s = raw as Record<string, unknown>;
@@ -57,6 +87,9 @@ function validateSection(raw: unknown, idx: number): import('../../types').Secti
     content: typeof s.content === 'string' ? s.content : '',
     order: typeof s.order === 'number' ? s.order : idx,
     notes,
+    sourcePages: Array.isArray(s.sourcePages)
+      ? s.sourcePages.filter((page): page is number => typeof page === 'number' && Number.isInteger(page) && page > 0)
+      : undefined,
   };
 }
 
@@ -89,6 +122,8 @@ export async function importFromFile(file: File): Promise<Book | Book[]> {
         dailyGoal: typeof raw.dailyGoal === 'number' ? raw.dailyGoal : 1000,
         wordCountGoal: typeof raw.wordCountGoal === 'number' ? raw.wordCountGoal : 80000,
         goalHistory: Array.isArray(raw.goalHistory) ? raw.goalHistory : [],
+        bookBible: raw.bookBible as Book['bookBible'],
+        sourceDocument: validateSourceDocument(raw.sourceDocument),
         createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : now,
         updatedAt: now,
       } satisfies Book;
@@ -113,6 +148,8 @@ export async function importFromFile(file: File): Promise<Book | Book[]> {
     dailyGoal: book.dailyGoal ?? 1000,
     wordCountGoal: book.wordCountGoal ?? 80000,
     goalHistory: book.goalHistory ?? [],
+    bookBible: book.bookBible,
+    sourceDocument: validateSourceDocument((book as Record<string, unknown>).sourceDocument),
     createdAt: book.createdAt ?? now,
     updatedAt: now,
   };

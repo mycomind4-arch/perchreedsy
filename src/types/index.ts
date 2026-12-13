@@ -19,6 +19,8 @@ export interface Section {
   content: string;
   order: number;
   notes: Note[];
+  /** Original PDF page numbers represented by this imported chapter, when available. */
+  sourcePages?: number[];
 }
 
 export interface DailyGoal {
@@ -38,6 +40,20 @@ export interface BookBible {
   updatedAt: string;
 }
 
+export interface SourceDocumentMetadata {
+  filename: string;
+  mimeType: 'application/pdf';
+  sizeBytes: number;
+  pageCount: number;
+  sha256: string;
+  extraction: 'selectable-text' | 'ocr';
+  ocrPageCount?: number;
+  ocrLanguage?: 'eng' | 'spa' | 'fra' | 'deu';
+  /** Number of embedded PDF images preserved in the imported book (excluding the cover). */
+  embeddedImageCount?: number;
+  importedAt: string;
+}
+
 export interface Book {
   id: string;
   title: string;
@@ -51,6 +67,7 @@ export interface Book {
   wordCountGoal: number;        // total manuscript target, e.g. 80000
   goalHistory: DailyGoal[];
   bookBible?: BookBible;
+  sourceDocument?: SourceDocumentMetadata;
   createdAt: string;
   updatedAt: string;
 }

@@ -4,6 +4,7 @@ import { useBookStore, countWords, extractTextFromJSON } from '../store/bookStor
 import { importFromFile } from '../utils/export/json';
 import { importManuscriptFile } from '../lib/manuscript-import';
 import { importDocxFile } from '../lib/docx-import';
+import { importPdfFile, type OcrLanguage, type PdfImportProgress } from '../lib/pdf-import';
 import type { Book } from '../types';
 
 function bookWordCount(book: Book): number {
@@ -110,19 +111,26 @@ export default function LibraryModal() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
+  const [ocrLanguage, setOcrLanguage] = useState<OcrLanguage>('eng');
+  const [importProgress, setImportProgress] = useState<PdfImportProgress | null>(null);
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
-    if (!files.length) return;
+    if (!files.length || isImporting) return;
     setImportError(null);
     setImportSuccess(null);
+    setIsImporting(true);
+    setImportProgress({ stage: 'loading', detail: 'Starting import' });
     try {
       const imported: Book[] = [];
       for (const file of files) {
         const extension = file.name.split('.').pop()?.toLowerCase();
-        const result = extension === 'docx'
-          ? await importDocxFile(file)
-          : ['txt', 'md', 'markdown'].includes(extension ?? '')
+        const result = extension === 'pdf'
+          ? await importPdfFile(file, { language: ocrLanguage, onProgress: setImportProgress })
+          : extension === 'docx'
+            ? await importDocxFile(file)
+            : ['txt', 'md', 'markdown'].includes(extension ?? '')
             ? await importManuscriptFile(file)
             : await importFromFile(file);
         if (Array.isArray(result)) imported.push(...result);
@@ -130,11 +138,19 @@ export default function LibraryModal() {
       }
       if (imported.length === 1) importBook(imported[0]);
       else if (imported.length > 1) importBooks(imported);
-      setImportSuccess(`Imported ${imported.length} book${imported.length === 1 ? '' : 's'}.`);
+      const pdfPages = imported.reduce((total, book) => total + (book.sourceDocument?.pageCount ?? 0), 0);
+      const ocrPages = imported.reduce((total, book) => total + (book.sourceDocument?.ocrPageCount ?? 0), 0);
+      const pdfSummary = pdfPages
+        ? ` Extracted ${pdfPages} PDF page${pdfPages === 1 ? '' : 's'}${ocrPages ? `; OCR recognized ${ocrPages} scanned page${ocrPages === 1 ? '' : 's'}` : ''}.`
+        : '';
+      setImportSuccess(`Imported ${imported.length} book${imported.length === 1 ? '' : 's'}.${pdfSummary}`);
     } catch (cause) {
-      setImportError(cause instanceof Error ? cause.message : 'Could not read one or more files. Use .djbook/.djlib backups or .docx/.txt/.md manuscripts.');
+      setImportError(cause instanceof Error ? cause.message : 'Could not read one or more files. Use .djbook/.djlib backups or .pdf/.docx/.txt/.md manuscripts.');
+    } finally {
+      setIsImporting(false);
+      setImportProgress(null);
+      e.target.value = '';
     }
-    e.target.value = '';
   };
 
   return (
@@ -153,13 +169,29 @@ export default function LibraryModal() {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <label className="flex items-center gap-1.5 text-xs text-stone-500" title="Used only when a scanned PDF page needs OCR">
+              OCR
+              <select
+                aria-label="OCR language for scanned PDFs"
+                value={ocrLanguage}
+                onChange={(event) => setOcrLanguage(event.target.value as OcrLanguage)}
+                disabled={isImporting}
+                className="max-w-[112px] rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xs text-stone-700"
+              >
+                <option value="eng">English</option>
+                <option value="spa">Spanish</option>
+                <option value="fra">French</option>
+                <option value="deu">German</option>
+              </select>
+            </label>
             <button
               onClick={() => fileRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-dj-prussian border border-dj-prussian/30 bg-dj-prussian/5 rounded-lg hover:bg-dj-prussian/10 transition-colors"
-              title="Import a book backup or text/Markdown manuscript"
+              disabled={isImporting}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-dj-prussian border border-dj-prussian/30 bg-dj-prussian/5 rounded-lg hover:bg-dj-prussian/10 transition-colors disabled:opacity-50 disabled:cursor-wait"
+              title="Import a book backup or PDF, DOCX, text, or Markdown manuscript"
             >
               <Download size={13} />
-              Import files
+              {isImporting ? 'Importing…' : 'Import files'}
             </button>
             <button
               onClick={createBook}
@@ -184,6 +216,36 @@ export default function LibraryModal() {
         )}
         {importSuccess && (
           <div className="mx-6 mt-4 px-3 py-2 bg-dj-mint/20 text-dj-teal text-xs rounded-lg font-medium">{importSuccess}</div>
+        )}
+        {isImporting && importProgress && (
+          <div className="mx-6 mt-4 rounded-lg border border-stone-200 bg-white px-3 py-3" role="status" aria-live="polite">
+            <div className="flex items-center justify-between gap-3 text-xs text-stone-600">
+              <span className="font-medium">
+                {importProgress.detail ?? 'Importing manuscript'}
+                {importProgress.page && importProgress.totalPages
+                  ? ` · Page ${importProgress.page} of ${importProgress.totalPages}`
+                  : ''}
+              </span>
+              {typeof importProgress.ocrProgress === 'number' && (
+                <span>{importProgress.ocrProgress}%</span>
+              )}
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100">
+              <div
+                className="h-full rounded-full bg-dj-prussian transition-all duration-200"
+                style={{
+                  width: `${Math.max(4, Math.min(100, importProgress.stage === 'ocr'
+                    ? importProgress.ocrProgress ?? 8
+                    : importProgress.stage === 'extracting' && importProgress.page && importProgress.totalPages
+                      ? (importProgress.page / importProgress.totalPages) * 100
+                      : importProgress.stage === 'finalizing' ? 100 : 6))}%`,
+                }}
+              />
+            </div>
+            {importProgress.stage === 'ocr' && (
+              <p className="mt-1.5 text-[11px] text-stone-400">The first OCR pass may download the selected language model.</p>
+            )}
+          </div>
         )}
 
         {/* Book grid */}
@@ -211,9 +273,10 @@ export default function LibraryModal() {
         <input
           ref={fileRef}
           type="file"
-          accept=".djbook,.djlib,.json,.docx,.txt,.md,.markdown"
+          accept=".djbook,.djlib,.json,.pdf,.docx,.txt,.md,.markdown"
           multiple
           onChange={handleImport}
+          disabled={isImporting}
           className="hidden"
         />
       </div>
