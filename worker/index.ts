@@ -67,10 +67,36 @@ function base64ToBytes(base64: string): Uint8Array {
 }
 
 function extensionFor(contentType: string): string {
-  if (contentType.includes('png')) return 'png';
-  if (contentType.includes('webp')) return 'webp';
-  if (contentType.includes('gif')) return 'gif';
-  return 'jpg';
+  const extensions: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+  };
+  return extensions[contentType] ?? 'jpg';
+}
+
+function hasImageSignature(bytes: Uint8Array, contentType: string): boolean {
+  const startsWith = (...signature: number[]) =>
+    signature.every((byte, index) => bytes[index] === byte);
+
+  switch (contentType) {
+    case 'image/jpeg':
+      return startsWith(0xff, 0xd8, 0xff);
+    case 'image/png':
+      return startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+    case 'image/gif': {
+      const signature = String.fromCharCode(...bytes.slice(0, 6));
+      return signature === 'GIF87a' || signature === 'GIF89a';
+    }
+    case 'image/webp':
+      return (
+        String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
+        String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
+      );
+    default:
+      return false;
+  }
 }
 
 /** Stores an image in R2 and returns the public path the manuscript should reference. */
@@ -116,18 +142,29 @@ async function handleImageUpload(request: Request, env: Env): Promise<Response> 
   }
 
   const dataUrl = typeof body?.dataUrl === 'string' ? body.dataUrl : '';
-  const match = dataUrl.match(/^data:(image\/[a-z+.-]+);base64,(.+)$/i);
+  const match = dataUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,([^\s]+)$/i);
   if (!match) return fail('Expected a base64 image data URL.', 400);
 
   const contentType = match[1].toLowerCase();
+  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+  if (!allowedTypes.has(contentType)) return fail('Unsupported image type.', 415);
+
   const base64 = match[2];
-  if (Math.ceil((base64.length * 3) / 4) > MAX_IMAGE_BYTES) {
+  const validBase64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+  if (!validBase64.test(base64)) return fail('Image data is not valid base64.', 400);
+  if (base64.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4) {
     return fail('Image is too large (8 MB limit).', 413);
   }
 
   try {
-    const stored = await putImage(env, base64ToBytes(base64), contentType);
-    return json({ key: stored.key, url: stored.url, bytes: Math.ceil((base64.length * 3) / 4) });
+    const bytes = base64ToBytes(base64);
+    if (bytes.byteLength > MAX_IMAGE_BYTES) return fail('Image is too large (8 MB limit).', 413);
+    if (!hasImageSignature(bytes, contentType)) {
+      return fail('Image content does not match its declared type.', 415);
+    }
+
+    const stored = await putImage(env, bytes, contentType);
+    return json({ key: stored.key, url: stored.url, bytes: bytes.byteLength });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Could not store the image.';
     return fail(message, 502);
