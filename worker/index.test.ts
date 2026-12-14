@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker from './index';
+import worker, { type Env } from './index';
 
 function createEnv() {
   const stored: Array<{ key: string; bytes: Uint8Array; contentType?: string }> = [];
-  const env = {
+  const env: Env = {
     AI: { run: async () => ({}) },
     ASSETS: { fetch: async () => new Response('asset') },
     IMAGES: {
-      put: async (key: string, value: ArrayBuffer | Uint8Array, options?: { httpMetadata?: { contentType?: string } }) => {
+      put: async (key: string, value: ArrayBuffer | Uint8Array, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }) => {
         stored.push({
           key,
           bytes: value instanceof Uint8Array ? value : new Uint8Array(value),
