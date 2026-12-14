@@ -51,13 +51,8 @@ try {
   }
   console.log('PASS text endpoint rejects GET');
 
-  const imageUploadValidation = await fetch(api + '/api/images', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}),
-  });
-  if (imageUploadValidation.status !== 400) {
-    throw new Error('Empty image upload should return HTTP 400, got ' + imageUploadValidation.status);
-  }
-  console.log('PASS image upload endpoint validation');
+  // /api/images is a Cloudflare Worker/R2 route, not part of the local Express server.
+  // The Worker route is covered directly by worker/index.test.ts.
 
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
